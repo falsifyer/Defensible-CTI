@@ -1,0 +1,8 @@
+# One maintainer: the whole repository.
+* @Falsifyer
+
+# The shared rules and the schemas are a contract: any change here needs the maintainer's
+# explicit review.
+/packages/cti-method/ @Falsifyer
+/schemas/ @Falsifyer
+/.github/workflows/ @Falsifyer

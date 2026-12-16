@@ -1,0 +1,63 @@
+name: Publish to PyPI
+
+# Trusted publishing (OIDC): there is no PyPI token in the repository.
+# It needs, once and by hand:
+#   1. reserve the names on PyPI and configure a pending publisher per package
+#      pointing at this repository, this workflow and the `pypi` environment;
+#   2. create the `pypi` environment on GitHub.
+# Until that exists this workflow publishes nothing: the OIDC step fails.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      package:
+        description: "Distribution name to publish (e.g. cti-method)"
+        required: true
+      dry_run:
+        description: "Build and check only"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: pypi
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --all-packages --all-extras
+
+      - name: Resolve the package from the release or the input
+        id: pkg
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          INPUT_PACKAGE: ${{ github.event.inputs.package }}
+        run: |
+          if [ -n "$INPUT_PACKAGE" ]; then
+            uv run python -m cti_suite.release --package "$INPUT_PACKAGE" --github-output
+          else
+            uv run python -m cti_suite.release --tag "$RELEASE_TAG" --check --github-output
+          fi
+
+      - name: Construir
+        run: uv build --package "${{ steps.pkg.outputs.package }}" --out-dir dist
+
+      - name: Check that the wheel installs and starts
+        run: |
+          python -m venv /tmp/pubcheck
+          /tmp/pubcheck/bin/pip install --quiet dist/*.whl
+          /tmp/pubcheck/bin/python -c "import importlib.metadata as m; print(m.version('${{ steps.pkg.outputs.package }}'))"
+
+      - name: Publish to PyPI
+        if: ${{ !inputs.dry_run }}
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/

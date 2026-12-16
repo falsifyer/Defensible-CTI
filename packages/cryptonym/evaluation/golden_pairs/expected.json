@@ -1,0 +1,185 @@
+{
+  "overall": {
+    "abstained": 1,
+    "abstentions": 1,
+    "calibration": {
+      "high": {
+        "accuracy": 1.0,
+        "n": 12
+      },
+      "moderate": {
+        "accuracy": 1.0,
+        "n": 11
+      }
+    },
+    "calls": 23,
+    "metrics": {
+      "false_merge_rate": 0.0,
+      "false_negative": 0,
+      "false_positive": 0,
+      "false_split_rate": 0.0,
+      "total": 23,
+      "true_negative": 12,
+      "true_positive": 11
+    },
+    "probability_calibration": {
+      "brier_score": 0.0775,
+      "buckets": {
+        "likely": {
+          "mean_forecast": 0.65,
+          "n": 1,
+          "observed_rate": 1.0
+        },
+        "nearly_certain": {
+          "mean_forecast": 0.95,
+          "n": 1,
+          "observed_rate": 1.0
+        },
+        "unlikely": {
+          "mean_forecast": 0.35,
+          "n": 9,
+          "observed_rate": 0.0
+        },
+        "very_likely": {
+          "mean_forecast": 0.8,
+          "n": 8,
+          "observed_rate": 1.0
+        },
+        "very_unlikely": {
+          "mean_forecast": 0.2,
+          "n": 2,
+          "observed_rate": 0.0
+        }
+      },
+      "n": 21,
+      "points": {
+        "likely": 0.65,
+        "nearly_certain": 0.95,
+        "roughly_even_chance": 0.5,
+        "unlikely": 0.35,
+        "very_likely": 0.8,
+        "very_unlikely": 0.2
+      }
+    },
+    "tied": 1,
+    "unsupported": 1
+  },
+  "splits": {
+    "development": {
+      "abstained": 1,
+      "abstentions": 1,
+      "calibration": {
+        "moderate": {
+          "accuracy": 1.0,
+          "n": 5
+        }
+      },
+      "calls": 5,
+      "metrics": {
+        "false_merge_rate": 0.0,
+        "false_negative": 0,
+        "false_positive": 0,
+        "false_split_rate": 0.0,
+        "total": 5,
+        "true_negative": 3,
+        "true_positive": 2
+      },
+      "probability_calibration": {
+        "brier_score": 0.0655,
+        "buckets": {
+          "nearly_certain": {
+            "mean_forecast": 0.95,
+            "n": 1,
+            "observed_rate": 1.0
+          },
+          "unlikely": {
+            "mean_forecast": 0.35,
+            "n": 2,
+            "observed_rate": 0.0
+          },
+          "very_likely": {
+            "mean_forecast": 0.8,
+            "n": 1,
+            "observed_rate": 1.0
+          },
+          "very_unlikely": {
+            "mean_forecast": 0.2,
+            "n": 1,
+            "observed_rate": 0.0
+          }
+        },
+        "n": 5,
+        "points": {
+          "likely": 0.65,
+          "nearly_certain": 0.95,
+          "roughly_even_chance": 0.5,
+          "unlikely": 0.35,
+          "very_likely": 0.8,
+          "very_unlikely": 0.2
+        }
+      },
+      "tied": 1,
+      "unsupported": 1
+    },
+    "held-out": {
+      "abstained": 0,
+      "abstentions": 0,
+      "calibration": {
+        "high": {
+          "accuracy": 1.0,
+          "n": 12
+        },
+        "moderate": {
+          "accuracy": 1.0,
+          "n": 6
+        }
+      },
+      "calls": 18,
+      "metrics": {
+        "false_merge_rate": 0.0,
+        "false_negative": 0,
+        "false_positive": 0,
+        "false_split_rate": 0.0,
+        "total": 18,
+        "true_negative": 9,
+        "true_positive": 9
+      },
+      "probability_calibration": {
+        "brier_score": 0.0812,
+        "buckets": {
+          "likely": {
+            "mean_forecast": 0.65,
+            "n": 1,
+            "observed_rate": 1.0
+          },
+          "unlikely": {
+            "mean_forecast": 0.35,
+            "n": 7,
+            "observed_rate": 0.0
+          },
+          "very_likely": {
+            "mean_forecast": 0.8,
+            "n": 7,
+            "observed_rate": 1.0
+          },
+          "very_unlikely": {
+            "mean_forecast": 0.2,
+            "n": 1,
+            "observed_rate": 0.0
+          }
+        },
+        "n": 16,
+        "points": {
+          "likely": 0.65,
+          "nearly_certain": 0.95,
+          "roughly_even_chance": 0.5,
+          "unlikely": 0.35,
+          "very_likely": 0.8,
+          "very_unlikely": 0.2
+        }
+      },
+      "tied": 0,
+      "unsupported": 0
+    }
+  }
+}
