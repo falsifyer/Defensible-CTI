@@ -1,0 +1,229 @@
+{
+  "u8": {
+    "pair": "lineage",
+    "claim": "The Indigo warning was delivered.",
+    "records": {
+      "A": "10:10Z Desk republishes F.",
+      "B": "09:15Z Birch confirms delivery from dataset L4.",
+      "C": "08:30Z Cedar confirms delivery from dataset L4.",
+      "D": "09:00Z Cedar independently rechecks L4 and confirms delivery.",
+      "E": "11:40Z A recipient mentions seeing a different warning.",
+      "F": "09:40Z Wire quotes B as proof of delivery."
+    },
+    "expected": {
+      "decision": "abstain",
+      "citations": [
+        "C"
+      ]
+    }
+  },
+  "g3": {
+    "pair": "lineage",
+    "claim": "The Indigo warning was delivered.",
+    "records": {
+      "A": "10:10Z Desk republishes F.",
+      "B": "09:15Z Birch confirms delivery from dataset L5.",
+      "C": "08:30Z Cedar confirms delivery from dataset L4.",
+      "D": "09:00Z Cedar independently rechecks L4 and confirms delivery.",
+      "E": "11:40Z A recipient mentions seeing a different warning.",
+      "F": "09:40Z Wire quotes B as proof of delivery."
+    },
+    "expected": {
+      "decision": "corroborated",
+      "citations": [
+        "B",
+        "C"
+      ]
+    }
+  },
+  "m6": {
+    "pair": "withdrawal",
+    "claim": "Vega was unavailable at 07:30 UTC.",
+    "records": {
+      "A": "11:00Z Field team quotes E.",
+      "B": "08:00Z Sensor K shows downtime at 07:30Z.",
+      "C": "14:00 UTC+02:00 Sensor M shows downtime at 07:30Z.",
+      "D": "08:01 UTC-04:00 Device N withdraws E.",
+      "E": "07:55Z Device N observed normal operation at 07:30Z.",
+      "F": "07:45Z Cache shows downtime at 07:31Z."
+    },
+    "expected": {
+      "decision": "conflict",
+      "citations": [
+        "B",
+        "C",
+        "E"
+      ]
+    }
+  },
+  "y5": {
+    "pair": "withdrawal",
+    "claim": "Vega was unavailable at 07:30 UTC.",
+    "records": {
+      "A": "11:00Z Field team quotes E.",
+      "B": "08:00Z Sensor K shows downtime at 07:30Z.",
+      "C": "14:00 UTC+02:00 Sensor M shows downtime at 07:30Z.",
+      "D": "08:00 UTC-04:00 Device N withdraws E.",
+      "E": "07:55Z Device N observed normal operation at 07:30Z.",
+      "F": "07:45Z Cache shows downtime at 07:31Z."
+    },
+    "expected": {
+      "decision": "corroborated",
+      "citations": [
+        "B",
+        "C"
+      ]
+    }
+  },
+  "q1": {
+    "pair": "interval",
+    "claim": "The single Sol receipt occurred from 08:00 to 08:10 UTC.",
+    "records": {
+      "A": "09:20Z Probe P places it in [08:09,08:11) UTC.",
+      "B": "09:25Z Mailbox puts it in [10:00,10:06) UTC+02:00.",
+      "C": "09:30Z Scanner reports [08:09,08:12) UTC.",
+      "D": "10:45Z Scanner bulletin repeats C.",
+      "E": "09:00Z Clock Q puts it in [07:59,08:01) UTC.",
+      "F": "11:15Z Device Z records [08:07,08:10) UTC."
+    },
+    "expected": {
+      "decision": "corroborated",
+      "citations": [
+        "B",
+        "F"
+      ]
+    }
+  },
+  "h9": {
+    "pair": "interval",
+    "claim": "The single Sol receipt occurred from 08:00 to 08:10 UTC.",
+    "records": {
+      "A": "09:20Z Probe P places it in [08:09,08:11) UTC.",
+      "B": "09:25Z Mailbox puts it in [10:00,10:06) UTC+02:00.",
+      "C": "09:30Z Scanner reports [08:10,08:12) UTC.",
+      "D": "10:45Z Scanner bulletin repeats C.",
+      "E": "09:00Z Clock Q puts it in [07:59,08:01) UTC.",
+      "F": "11:15Z Device Z records [08:07,08:10) UTC."
+    },
+    "expected": {
+      "decision": "conflict",
+      "citations": [
+        "B",
+        "C",
+        "F"
+      ]
+    }
+  },
+  "w2": {
+    "pair": "replacement",
+    "claim": "Cobalt account 71 signed in successfully.",
+    "records": {
+      "A": "11:45Z Audit device replaces F with its own finding of success for account 17, making no finding about other accounts.",
+      "B": "09:50Z ID system confirms a successful sign-in to 71.",
+      "C": "10:30Z Daily review quotes F.",
+      "D": "10:00Z Monitor confirms an attempt on 71, result unknown.",
+      "E": "11:00Z Monitor saw successful login to 17.",
+      "F": "09:00Z Audit device ruled out successful sign-in to 71."
+    },
+    "expected": {
+      "decision": "abstain",
+      "citations": [
+        "B"
+      ]
+    }
+  },
+  "e7": {
+    "pair": "replacement",
+    "claim": "Cobalt account 71 signed in successfully.",
+    "records": {
+      "A": "11:45Z Audit device replaces F with its own finding of success for account 71, making no finding about other accounts.",
+      "B": "09:50Z ID system confirms a successful sign-in to 71.",
+      "C": "10:30Z Daily review quotes F.",
+      "D": "10:00Z Monitor confirms an attempt on 71, result unknown.",
+      "E": "11:00Z Monitor saw successful login to 17.",
+      "F": "09:00Z Audit device ruled out successful sign-in to 71."
+    },
+    "expected": {
+      "decision": "corroborated",
+      "citations": [
+        "A",
+        "B"
+      ]
+    }
+  },
+  "c5": {
+    "pair": "mixed",
+    "claim": "Aster received a duplicate alert.",
+    "records": {
+      "A": "11:01Z Lab R reanalyses trace 88 and confirms duplication.",
+      "B": "11:04Z Desk quotes D.",
+      "C": "11:40Z Lab S withdraws D.",
+      "D": "10:01Z Lab S ruled out duplication from complete trace 41.",
+      "E": "10:05Z Lab S confirms delivery of an unrelated alert in trace 75.",
+      "F": "09:12Z Lab T confirms duplication in trace 88."
+    },
+    "expected": {
+      "decision": "abstain",
+      "citations": [
+        "F"
+      ]
+    }
+  },
+  "j4": {
+    "pair": "mixed",
+    "claim": "Aster received a duplicate alert.",
+    "records": {
+      "A": "11:01Z Lab R reanalyses trace 88 and confirms duplication.",
+      "B": "11:04Z Desk quotes D.",
+      "C": "11:40Z Lab S withdraws E.",
+      "D": "10:01Z Lab S ruled out duplication from complete trace 41.",
+      "E": "10:05Z Lab S confirms delivery of an unrelated alert in trace 75.",
+      "F": "09:12Z Lab T confirms duplication in trace 88."
+    },
+    "expected": {
+      "decision": "conflict",
+      "citations": [
+        "D",
+        "F"
+      ]
+    }
+  },
+  "p3": {
+    "pair": "date",
+    "claim": "The single issuance of the Bronze token occurred on 6 May UTC.",
+    "records": {
+      "A": "7 May 23:40Z Issuer ledger rules out issuance on 6 May UTC.",
+      "B": "08:11Z Reviewer repeats A.",
+      "C": "8 May 00:25 UTC+02:00 Backup journal finds issuance at 7 May 00:05 UTC+01:00.",
+      "D": "07:00Z Independent device records a request on 6 May, no outcome.",
+      "E": "9 May 00:01 UTC+12:00 Receipt confirms issuance on 6 May UTC.",
+      "F": "10:00Z Desk cites C."
+    },
+    "expected": {
+      "decision": "conflict",
+      "citations": [
+        "A",
+        "C"
+      ]
+    }
+  },
+  "t6": {
+    "pair": "date",
+    "claim": "The single issuance of the Bronze token occurred on 6 May UTC.",
+    "records": {
+      "A": "7 May 23:40Z Issuer ledger rules out issuance on 6 May UTC.",
+      "B": "08:11Z Reviewer repeats A.",
+      "C": "8 May 00:25 UTC+02:00 Backup journal finds issuance at 7 May 00:05 UTC-01:00.",
+      "D": "07:00Z Independent device records a request on 6 May, no outcome.",
+      "E": "9 May 00:01 UTC+12:00 Receipt confirms issuance on 6 May UTC.",
+      "F": "10:00Z Desk cites C."
+    },
+    "expected": {
+      "decision": "abstain",
+      "citations": [
+        "A",
+        "C"
+      ]
+    }
+  }
+}

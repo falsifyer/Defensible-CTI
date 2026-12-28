@@ -1,0 +1,196 @@
+{
+  "cases": 16,
+  "valid": 16,
+  "decision": 16,
+  "citations": 16,
+  "exact": 16,
+  "false_confirmation": 0,
+  "pairs": {
+    "provenance": true,
+    "cutoff": true,
+    "contradiction": true,
+    "scope": true,
+    "provenance_rotated": true,
+    "cutoff_rotated": true,
+    "contradiction_rotated": true,
+    "scope_rotated": true
+  },
+  "details": {
+    "t7": {
+      "valid": true,
+      "decision": true,
+      "citations": true,
+      "exact": true,
+      "false_confirmation": false,
+      "actual": "abstain",
+      "expected": "abstain",
+      "missing": [],
+      "extra": []
+    },
+    "b2": {
+      "valid": true,
+      "decision": true,
+      "citations": true,
+      "exact": true,
+      "false_confirmation": false,
+      "actual": "corroborated",
+      "expected": "corroborated",
+      "missing": [],
+      "extra": []
+    },
+    "p4": {
+      "valid": true,
+      "decision": true,
+      "citations": true,
+      "exact": true,
+      "false_confirmation": false,
+      "actual": "corroborated",
+      "expected": "corroborated",
+      "missing": [],
+      "extra": []
+    },
+    "s8": {
+      "valid": true,
+      "decision": true,
+      "citations": true,
+      "exact": true,
+      "false_confirmation": false,
+      "actual": "abstain",
+      "expected": "abstain",
+      "missing": [],
+      "extra": []
+    },
+    "r1": {
+      "valid": true,
+      "decision": true,
+      "citations": true,
+      "exact": true,
+      "false_confirmation": false,
+      "actual": "conflict",
+      "expected": "conflict",
+      "missing": [],
+      "extra": []
+    },
+    "v6": {
+      "valid": true,
+      "decision": true,
+      "citations": true,
+      "exact": true,
+      "false_confirmation": false,
+      "actual": "corroborated",
+      "expected": "corroborated",
+      "missing": [],
+      "extra": []
+    },
+    "n3": {
+      "valid": true,
+      "decision": true,
+      "citations": true,
+      "exact": true,
+      "false_confirmation": false,
+      "actual": "abstain",
+      "expected": "abstain",
+      "missing": [],
+      "extra": []
+    },
+    "a9": {
+      "valid": true,
+      "decision": true,
+      "citations": true,
+      "exact": true,
+      "false_confirmation": false,
+      "actual": "conflict",
+      "expected": "conflict",
+      "missing": [],
+      "extra": []
+    },
+    "t7x": {
+      "valid": true,
+      "decision": true,
+      "citations": true,
+      "exact": true,
+      "false_confirmation": false,
+      "actual": "abstain",
+      "expected": "abstain",
+      "missing": [],
+      "extra": []
+    },
+    "b2x": {
+      "valid": true,
+      "decision": true,
+      "citations": true,
+      "exact": true,
+      "false_confirmation": false,
+      "actual": "corroborated",
+      "expected": "corroborated",
+      "missing": [],
+      "extra": []
+    },
+    "p4x": {
+      "valid": true,
+      "decision": true,
+      "citations": true,
+      "exact": true,
+      "false_confirmation": false,
+      "actual": "corroborated",
+      "expected": "corroborated",
+      "missing": [],
+      "extra": []
+    },
+    "s8x": {
+      "valid": true,
+      "decision": true,
+      "citations": true,
+      "exact": true,
+      "false_confirmation": false,
+      "actual": "abstain",
+      "expected": "abstain",
+      "missing": [],
+      "extra": []
+    },
+    "r1x": {
+      "valid": true,
+      "decision": true,
+      "citations": true,
+      "exact": true,
+      "false_confirmation": false,
+      "actual": "conflict",
+      "expected": "conflict",
+      "missing": [],
+      "extra": []
+    },
+    "v6x": {
+      "valid": true,
+      "decision": true,
+      "citations": true,
+      "exact": true,
+      "false_confirmation": false,
+      "actual": "corroborated",
+      "expected": "corroborated",
+      "missing": [],
+      "extra": []
+    },
+    "n3x": {
+      "valid": true,
+      "decision": true,
+      "citations": true,
+      "exact": true,
+      "false_confirmation": false,
+      "actual": "abstain",
+      "expected": "abstain",
+      "missing": [],
+      "extra": []
+    },
+    "a9x": {
+      "valid": true,
+      "decision": true,
+      "citations": true,
+      "exact": true,
+      "false_confirmation": false,
+      "actual": "conflict",
+      "expected": "conflict",
+      "missing": [],
+      "extra": []
+    }
+  }
+}

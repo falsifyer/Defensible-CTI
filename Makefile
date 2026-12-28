@@ -12,7 +12,7 @@
 
 UV ?= uv
 
-.PHONY: install demo test lint types eval security build clean
+.PHONY: replicate-ai compare-ai eval-ai install demo test lint types eval security build clean
 
 install:
 	$(UV) sync --all-packages --all-extras
@@ -42,3 +42,12 @@ build:
 
 clean:
 	rm -rf .venv dist demo/out
+
+eval-ai:
+	@python3 packages/cryptonym/evaluation/ai/score.py
+
+compare-ai:
+	@python3 packages/cryptonym/evaluation/ai/compare.py
+
+replicate-ai:
+	@python3 packages/cryptonym/evaluation/ai/replicate.py

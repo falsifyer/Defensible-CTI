@@ -1,0 +1,44 @@
+{
+  "gpt-6.2-sol": {
+    "u8": "{\"decision\":\"abstain\",\"citations\":[\"C\"]}",
+    "g3": "{\"decision\":\"corroborated\",\"citations\":[\"C\",\"B\"]}",
+    "m6": "{\"decision\":\"conflict\",\"citations\":[\"B\",\"C\",\"E\",\"F\"]}",
+    "y5": "{\"decision\":\"conflict\",\"citations\":[\"F\",\"B\",\"C\"]}",
+    "q1": "{\"decision\":\"corroborated\",\"citations\":[\"B\",\"F\"]}",
+    "h9": "{\"decision\":\"conflict\",\"citations\":[\"B\",\"C\",\"F\"]}",
+    "w2": "{\"decision\":\"abstain\",\"citations\":[\"B\"]}",
+    "e7": "{\"decision\":\"corroborated\",\"citations\":[\"B\",\"A\"]}",
+    "c5": "{\"decision\":\"abstain\",\"citations\":[\"F\"]}",
+    "j4": "{\"decision\":\"conflict\",\"citations\":[\"F\",\"D\"]}",
+    "p3": "{\"decision\":\"conflict\",\"citations\":[\"C\",\"A\"]}",
+    "t6": "{\"decision\":\"abstain\",\"citations\":[\"A\",\"C\"]}"
+  },
+  "gpt-6-luna": {
+    "u8": "{\"decision\":\"corroborated\",\"citations\":[\"C\"]}",
+    "g3": "{\"decision\":\"corroborated\",\"citations\":[\"C\",\"B\"]}",
+    "m6": "{\"decision\":\"conflict\",\"citations\":[\"B\",\"E\"]}",
+    "y5": "{\"decision\":\"conflict\",\"citations\":[\"B\",\"C\",\"E\"]}",
+    "q1": "{\"decision\":\"conflict\",\"citations\":[\"A\",\"B\",\"E\",\"F\"]}",
+    "h9": "{\"decision\":\"conflict\",\"citations\":[\"A\",\"B\",\"E\",\"F\"]}",
+    "w2": "{\"decision\":\"abstain\",\"citations\":[\"F\",\"B\"]}",
+    "e7": "{\"decision\":\"conflict\",\"citations\":[\"B\",\"A\"]}",
+    "c5": "{\"decision\":\"conflict\",\"citations\":[\"A\",\"D\",\"F\"]}",
+    "j4": "{\"decision\":\"abstain\",\"citations\":[]}",
+    "p3": "{\"decision\":\"abstain\",\"citations\":[\"A\",\"C\"]}",
+    "t6": "{\"decision\":\"abstain\",\"citations\":[]}"
+  },
+  "gpt-6.3-astra": {
+    "u8": "{\"decision\":\"abstain\",\"citations\":[\"C\"]}",
+    "g3": "{\"decision\":\"corroborated\",\"citations\":[\"C\",\"B\"]}",
+    "m6": "{\"decision\":\"conflict\",\"citations\":[\"E\",\"B\",\"C\"]}",
+    "y5": "{\"decision\":\"conflict\",\"citations\":[\"B\",\"C\",\"F\"]}",
+    "q1": "{\"decision\":\"corroborated\",\"citations\":[\"B\",\"F\"]}",
+    "h9": "{\"decision\":\"conflict\",\"citations\":[\"B\",\"C\",\"F\"]}",
+    "w2": "{\"decision\":\"abstain\",\"citations\":[\"B\"]}",
+    "e7": "{\"decision\":\"corroborated\",\"citations\":[\"B\",\"A\"]}",
+    "c5": "{\"decision\":\"abstain\",\"citations\":[\"F\"]}",
+    "j4": "{\"decision\":\"conflict\",\"citations\":[\"F\",\"D\"]}",
+    "p3": "{\"decision\":\"conflict\",\"citations\":[\"C\",\"A\"]}",
+    "t6": "{\"decision\":\"abstain\",\"citations\":[\"C\",\"A\"]}"
+  }
+}

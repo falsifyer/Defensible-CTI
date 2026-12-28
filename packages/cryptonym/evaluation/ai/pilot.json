@@ -1,0 +1,18 @@
+{
+  "t7": "{\"decision\":\"abstain\",\"citations\":[\"A\"]}",
+  "b2": "{\"decision\":\"corroborated\",\"citations\":[\"A\",\"C\"]}",
+  "p4": "{\"decision\":\"corroborated\",\"citations\":[\"A\",\"C\"]}",
+  "s8": "{\"decision\":\"abstain\",\"citations\":[\"A\"]}",
+  "r1": "{\"decision\":\"conflict\",\"citations\":[\"A\",\"B\",\"C\"]}",
+  "v6": "{\"decision\":\"corroborated\",\"citations\":[\"A\",\"B\"]}",
+  "n3": "{\"decision\":\"abstain\",\"citations\":[\"A\"]}",
+  "a9": "{\"decision\":\"conflict\",\"citations\":[\"A\",\"C\"]}",
+  "t7x": "{\"decision\":\"abstain\",\"citations\":[\"B\"]}",
+  "b2x": "{\"decision\":\"corroborated\",\"citations\":[\"A\",\"B\"]}",
+  "p4x": "{\"decision\":\"corroborated\",\"citations\":[\"A\",\"B\"]}",
+  "s8x": "{\"decision\":\"abstain\",\"citations\":[\"B\"]}",
+  "r1x": "{\"decision\":\"conflict\",\"citations\":[\"A\",\"B\",\"C\"]}",
+  "v6x": "{\"decision\":\"corroborated\",\"citations\":[\"B\",\"C\"]}",
+  "n3x": "{\"decision\":\"abstain\",\"citations\":[\"B\"]}",
+  "a9x": "{\"decision\":\"conflict\",\"citations\":[\"A\",\"B\"]}"
+}

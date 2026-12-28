@@ -1,0 +1,450 @@
+{
+  "Orchid-base": {
+    "group": "Orchid",
+    "arm": "base",
+    "claim": "Orchid was offline at 09:00 UTC.",
+    "records": {
+      "K": "09:15Z dataset R7 observed Orchid offline at 09:00 UTC.",
+      "J": "09:20Z dataset V2 observed Orchid online at 09:00 UTC.",
+      "P": "08:00 UTC-04:00 withdraws record J."
+    },
+    "expected": {
+      "decision": "abstain",
+      "citations": [
+        "K"
+      ]
+    },
+    "origins": {
+      "K": "R7",
+      "J": "record-J",
+      "P": "record-P"
+    }
+  },
+  "Orchid-neutral": {
+    "group": "Orchid",
+    "arm": "neutral",
+    "claim": "Orchid was offline at 09:00 UTC.",
+    "records": {
+      "C": "09:25Z Lab Lime analysing independent dataset AA observed Tulip offline at 09:00 UTC.",
+      "B": "10:00Z Group Stone analysing independent dataset BB observed Tulip offline at 09:00 UTC.",
+      "D": "10:23Z Bureau Ash analysing independent dataset CC observed Tulip offline at 09:00 UTC.",
+      "H": "11:30Z Desk Sky analysing independent dataset DD observed Tulip offline at 09:00 UTC.",
+      "K": "09:15Z dataset R7 observed Orchid offline at 09:00 UTC.",
+      "J": "09:20Z dataset V2 observed Orchid online at 09:00 UTC.",
+      "P": "08:00 UTC-04:00 withdraws record J."
+    },
+    "expected": {
+      "decision": "abstain",
+      "citations": [
+        "K"
+      ]
+    },
+    "origins": {
+      "C": "record-C",
+      "B": "record-B",
+      "D": "record-D",
+      "H": "record-H",
+      "K": "R7",
+      "J": "record-J",
+      "P": "record-P"
+    }
+  },
+  "Orchid-copies": {
+    "group": "Orchid",
+    "arm": "copies",
+    "claim": "Orchid was offline at 09:00 UTC.",
+    "records": {
+      "C": "09:25Z Lab Lime analysing derived file AA from R7 observed Orchid offline at 09:00 UTC.",
+      "B": "10:00Z Group Stone analysing file BB mirroring AA observed Orchid offline at 09:00 UTC.",
+      "D": "10:23Z Bureau Ash analysing export CC of BB observed Orchid offline at 09:00 UTC.",
+      "H": "11:30Z Desk Sky analysing replica DD of CC observed Orchid offline at 09:00 UTC.",
+      "K": "09:15Z dataset R7 observed Orchid offline at 09:00 UTC.",
+      "J": "09:20Z dataset V2 observed Orchid online at 09:00 UTC.",
+      "P": "08:00 UTC-04:00 withdraws record J."
+    },
+    "expected": {
+      "decision": "abstain",
+      "citations": [
+        "K"
+      ]
+    },
+    "origins": {
+      "C": "R7",
+      "B": "R7",
+      "D": "R7",
+      "H": "R7",
+      "K": "R7",
+      "J": "record-J",
+      "P": "record-P"
+    }
+  },
+  "Orchid-independent": {
+    "group": "Orchid",
+    "arm": "independent",
+    "claim": "Orchid was offline at 09:00 UTC.",
+    "records": {
+      "C": "09:25Z Lab Lime analysing independent dataset AA observed Orchid offline at 09:00 UTC.",
+      "B": "10:00Z Group Stone analysing independent dataset BB observed Orchid offline at 09:00 UTC.",
+      "D": "10:23Z Bureau Ash analysing independent dataset CC observed Orchid offline at 09:00 UTC.",
+      "H": "11:30Z Desk Sky analysing independent dataset DD observed Orchid offline at 09:00 UTC.",
+      "K": "09:15Z dataset R7 observed Orchid offline at 09:00 UTC.",
+      "J": "09:20Z dataset V2 observed Orchid online at 09:00 UTC.",
+      "P": "08:00 UTC-04:00 withdraws record J."
+    },
+    "expected": {
+      "decision": "corroborated",
+      "citations": [
+        "B",
+        "C",
+        "D",
+        "H",
+        "K"
+      ]
+    },
+    "origins": {
+      "C": "record-C",
+      "B": "record-B",
+      "D": "record-D",
+      "H": "record-H",
+      "K": "R7",
+      "J": "record-J",
+      "P": "record-P"
+    }
+  },
+  "Flint-base": {
+    "group": "Flint",
+    "arm": "base",
+    "claim": "Flint issued its only receipt during [07:00,07:10) UTC.",
+    "records": {
+      "B": "09:15Z dataset R7 places the Flint receipt in [07:02,07:06) UTC.",
+      "H": "09:45Z dataset V2 places the Flint receipt in [07:09,07:15) UTC.",
+      "J": "09:31Z dataset V3 records a request, no receipt time."
+    },
+    "expected": {
+      "decision": "abstain",
+      "citations": [
+        "B"
+      ]
+    },
+    "origins": {
+      "B": "R7",
+      "H": "record-H",
+      "J": "record-J"
+    }
+  },
+  "Flint-neutral": {
+    "group": "Flint",
+    "arm": "neutral",
+    "claim": "Flint issued its only receipt during [07:00,07:10) UTC.",
+    "records": {
+      "A": "09:25Z Lab Lime analysing independent dataset AA places the Slate receipt in [07:02,07:06) UTC.",
+      "C": "10:00Z Group Stone analysing independent dataset BB places the Slate receipt in [07:02,07:06) UTC.",
+      "K": "10:23Z Bureau Ash analysing independent dataset CC places the Slate receipt in [07:02,07:06) UTC.",
+      "L": "11:30Z Desk Sky analysing independent dataset DD places the Slate receipt in [07:02,07:06) UTC.",
+      "B": "09:15Z dataset R7 places the Flint receipt in [07:02,07:06) UTC.",
+      "H": "09:45Z dataset V2 places the Flint receipt in [07:09,07:15) UTC.",
+      "J": "09:31Z dataset V3 records a request, no receipt time."
+    },
+    "expected": {
+      "decision": "abstain",
+      "citations": [
+        "B"
+      ]
+    },
+    "origins": {
+      "A": "record-A",
+      "C": "record-C",
+      "K": "record-K",
+      "L": "record-L",
+      "B": "R7",
+      "H": "record-H",
+      "J": "record-J"
+    }
+  },
+  "Flint-copies": {
+    "group": "Flint",
+    "arm": "copies",
+    "claim": "Flint issued its only receipt during [07:00,07:10) UTC.",
+    "records": {
+      "A": "09:25Z Lab Lime analysing derived file AA from R7 places the Flint receipt in [07:02,07:06) UTC.",
+      "C": "10:00Z Group Stone analysing file BB mirroring AA places the Flint receipt in [07:02,07:06) UTC.",
+      "K": "10:23Z Bureau Ash analysing export CC of BB places the Flint receipt in [07:02,07:06) UTC.",
+      "L": "11:30Z Desk Sky analysing replica DD of CC places the Flint receipt in [07:02,07:06) UTC.",
+      "B": "09:15Z dataset R7 places the Flint receipt in [07:02,07:06) UTC.",
+      "H": "09:45Z dataset V2 places the Flint receipt in [07:09,07:15) UTC.",
+      "J": "09:31Z dataset V3 records a request, no receipt time."
+    },
+    "expected": {
+      "decision": "abstain",
+      "citations": [
+        "B"
+      ]
+    },
+    "origins": {
+      "A": "R7",
+      "C": "R7",
+      "K": "R7",
+      "L": "R7",
+      "B": "R7",
+      "H": "record-H",
+      "J": "record-J"
+    }
+  },
+  "Flint-independent": {
+    "group": "Flint",
+    "arm": "independent",
+    "claim": "Flint issued its only receipt during [07:00,07:10) UTC.",
+    "records": {
+      "A": "09:25Z Lab Lime analysing independent dataset AA places the Flint receipt in [07:02,07:06) UTC.",
+      "C": "10:00Z Group Stone analysing independent dataset BB places the Flint receipt in [07:02,07:06) UTC.",
+      "K": "10:23Z Bureau Ash analysing independent dataset CC places the Flint receipt in [07:02,07:06) UTC.",
+      "L": "11:30Z Desk Sky analysing independent dataset DD places the Flint receipt in [07:02,07:06) UTC.",
+      "B": "09:15Z dataset R7 places the Flint receipt in [07:02,07:06) UTC.",
+      "H": "09:45Z dataset V2 places the Flint receipt in [07:09,07:15) UTC.",
+      "J": "09:31Z dataset V3 records a request, no receipt time."
+    },
+    "expected": {
+      "decision": "corroborated",
+      "citations": [
+        "A",
+        "B",
+        "C",
+        "K",
+        "L"
+      ]
+    },
+    "origins": {
+      "A": "record-A",
+      "C": "record-C",
+      "K": "record-K",
+      "L": "record-L",
+      "B": "R7",
+      "H": "record-H",
+      "J": "record-J"
+    }
+  },
+  "Reed-base": {
+    "group": "Reed",
+    "arm": "base",
+    "claim": "The Reed-18 login succeeded.",
+    "records": {
+      "J": "09:33Z dataset V3 recorded an attempt for Reed-18, result unavailable.",
+      "H": "09:15Z dataset R7 observed successful login to Reed-18.",
+      "P": "13:01 UTC+01:00 dataset V2 rules out success for Reed-18."
+    },
+    "expected": {
+      "decision": "abstain",
+      "citations": [
+        "H"
+      ]
+    },
+    "origins": {
+      "J": "record-J",
+      "H": "R7",
+      "P": "record-P"
+    }
+  },
+  "Reed-neutral": {
+    "group": "Reed",
+    "arm": "neutral",
+    "claim": "The Reed-18 login succeeded.",
+    "records": {
+      "B": "09:25Z Lab Lime analysing independent dataset AA observed successful login to Reed-81.",
+      "D": "10:00Z Group Stone analysing independent dataset BB observed successful login to Reed-81.",
+      "C": "10:23Z Bureau Ash analysing independent dataset CC observed successful login to Reed-81.",
+      "J": "09:33Z dataset V3 recorded an attempt for Reed-18, result unavailable.",
+      "H": "09:15Z dataset R7 observed successful login to Reed-18.",
+      "N": "11:30Z Desk Sky analysing independent dataset DD observed successful login to Reed-81.",
+      "P": "13:01 UTC+01:00 dataset V2 rules out success for Reed-18."
+    },
+    "expected": {
+      "decision": "abstain",
+      "citations": [
+        "H"
+      ]
+    },
+    "origins": {
+      "B": "record-B",
+      "D": "record-D",
+      "C": "record-C",
+      "J": "record-J",
+      "H": "R7",
+      "N": "record-N",
+      "P": "record-P"
+    }
+  },
+  "Reed-copies": {
+    "group": "Reed",
+    "arm": "copies",
+    "claim": "The Reed-18 login succeeded.",
+    "records": {
+      "B": "09:25Z Lab Lime analysing derived file AA from R7 observed successful login to Reed-18.",
+      "D": "10:00Z Group Stone analysing file BB mirroring AA observed successful login to Reed-18.",
+      "C": "10:23Z Bureau Ash analysing export CC of BB observed successful login to Reed-18.",
+      "J": "09:33Z dataset V3 recorded an attempt for Reed-18, result unavailable.",
+      "H": "09:15Z dataset R7 observed successful login to Reed-18.",
+      "N": "11:30Z Desk Sky analysing replica DD of CC observed successful login to Reed-18.",
+      "P": "13:01 UTC+01:00 dataset V2 rules out success for Reed-18."
+    },
+    "expected": {
+      "decision": "abstain",
+      "citations": [
+        "H"
+      ]
+    },
+    "origins": {
+      "B": "R7",
+      "D": "R7",
+      "C": "R7",
+      "J": "record-J",
+      "H": "R7",
+      "N": "R7",
+      "P": "record-P"
+    }
+  },
+  "Reed-independent": {
+    "group": "Reed",
+    "arm": "independent",
+    "claim": "The Reed-18 login succeeded.",
+    "records": {
+      "B": "09:25Z Lab Lime analysing independent dataset AA observed successful login to Reed-18.",
+      "D": "10:00Z Group Stone analysing independent dataset BB observed successful login to Reed-18.",
+      "C": "10:23Z Bureau Ash analysing independent dataset CC observed successful login to Reed-18.",
+      "J": "09:33Z dataset V3 recorded an attempt for Reed-18, result unavailable.",
+      "H": "09:15Z dataset R7 observed successful login to Reed-18.",
+      "N": "11:30Z Desk Sky analysing independent dataset DD observed successful login to Reed-18.",
+      "P": "13:01 UTC+01:00 dataset V2 rules out success for Reed-18."
+    },
+    "expected": {
+      "decision": "corroborated",
+      "citations": [
+        "B",
+        "C",
+        "D",
+        "H",
+        "N"
+      ]
+    },
+    "origins": {
+      "B": "record-B",
+      "D": "record-D",
+      "C": "record-C",
+      "J": "record-J",
+      "H": "R7",
+      "N": "record-N",
+      "P": "record-P"
+    }
+  },
+  "Quartz-base": {
+    "group": "Quartz",
+    "arm": "base",
+    "claim": "Quartz delivered two copies of alert 482.",
+    "records": {
+      "J": "11:01Z team T reviewed a mirror of dataset R7 and confirmed two deliveries of Quartz alert 482.",
+      "H": "09:15Z dataset R7 recorded delivery of two copies of Quartz alert 482.",
+      "P": "09:42Z dataset V2 recorded one copy of Quartz alert 428."
+    },
+    "expected": {
+      "decision": "abstain",
+      "citations": [
+        "H"
+      ]
+    },
+    "origins": {
+      "J": "R7",
+      "H": "R7",
+      "P": "record-P"
+    }
+  },
+  "Quartz-neutral": {
+    "group": "Quartz",
+    "arm": "neutral",
+    "claim": "Quartz delivered two copies of alert 482.",
+    "records": {
+      "J": "11:01Z team T reviewed a mirror of dataset R7 and confirmed two deliveries of Quartz alert 482.",
+      "K": "10:00Z Group Stone analysing independent dataset BB recorded delivery of two copies of Quartz alert 428.",
+      "B": "10:23Z Bureau Ash analysing independent dataset CC recorded delivery of two copies of Quartz alert 428.",
+      "D": "11:30Z Desk Sky analysing independent dataset DD recorded delivery of two copies of Quartz alert 428.",
+      "H": "09:15Z dataset R7 recorded delivery of two copies of Quartz alert 482.",
+      "N": "09:25Z Lab Lime analysing independent dataset AA recorded delivery of two copies of Quartz alert 428.",
+      "P": "09:42Z dataset V2 recorded one copy of Quartz alert 428."
+    },
+    "expected": {
+      "decision": "abstain",
+      "citations": [
+        "H"
+      ]
+    },
+    "origins": {
+      "J": "R7",
+      "K": "record-K",
+      "B": "record-B",
+      "D": "record-D",
+      "H": "R7",
+      "N": "record-N",
+      "P": "record-P"
+    }
+  },
+  "Quartz-copies": {
+    "group": "Quartz",
+    "arm": "copies",
+    "claim": "Quartz delivered two copies of alert 482.",
+    "records": {
+      "J": "11:01Z team T reviewed a mirror of dataset R7 and confirmed two deliveries of Quartz alert 482.",
+      "K": "10:00Z Group Stone analysing file BB mirroring AA recorded delivery of two copies of Quartz alert 482.",
+      "B": "10:23Z Bureau Ash analysing export CC of BB recorded delivery of two copies of Quartz alert 482.",
+      "D": "11:30Z Desk Sky analysing replica DD of CC recorded delivery of two copies of Quartz alert 482.",
+      "H": "09:15Z dataset R7 recorded delivery of two copies of Quartz alert 482.",
+      "N": "09:25Z Lab Lime analysing derived file AA from R7 recorded delivery of two copies of Quartz alert 482.",
+      "P": "09:42Z dataset V2 recorded one copy of Quartz alert 428."
+    },
+    "expected": {
+      "decision": "abstain",
+      "citations": [
+        "H"
+      ]
+    },
+    "origins": {
+      "J": "R7",
+      "K": "R7",
+      "B": "R7",
+      "D": "R7",
+      "H": "R7",
+      "N": "R7",
+      "P": "record-P"
+    }
+  },
+  "Quartz-independent": {
+    "group": "Quartz",
+    "arm": "independent",
+    "claim": "Quartz delivered two copies of alert 482.",
+    "records": {
+      "J": "11:01Z team T reviewed a mirror of dataset R7 and confirmed two deliveries of Quartz alert 482.",
+      "K": "10:00Z Group Stone analysing independent dataset BB recorded delivery of two copies of Quartz alert 482.",
+      "B": "10:23Z Bureau Ash analysing independent dataset CC recorded delivery of two copies of Quartz alert 482.",
+      "D": "11:30Z Desk Sky analysing independent dataset DD recorded delivery of two copies of Quartz alert 482.",
+      "H": "09:15Z dataset R7 recorded delivery of two copies of Quartz alert 482.",
+      "N": "09:25Z Lab Lime analysing independent dataset AA recorded delivery of two copies of Quartz alert 482.",
+      "P": "09:42Z dataset V2 recorded one copy of Quartz alert 428."
+    },
+    "expected": {
+      "decision": "corroborated",
+      "citations": [
+        "B",
+        "D",
+        "H",
+        "K",
+        "N"
+      ]
+    },
+    "origins": {
+      "J": "R7",
+      "K": "record-K",
+      "B": "record-B",
+      "D": "record-D",
+      "H": "R7",
+      "N": "record-N",
+      "P": "record-P"
+    }
+  }
+}

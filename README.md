@@ -1,15 +1,47 @@
-# cti-suite
+# Defensible-CTI
 
-**Seven commands, eight packages, one intelligence cycle — and the cycle is in the data, not in
-the prose.** Each tool refuses something the cycle should not allow: a requirement with no
-decision behind it, a judgement without evidence for it, a grade the evidence cannot support,
-a hypothesis that cannot be refuted, a product with no marking, a bundle that may not travel.
+**Can an AI assistant get the decision right and still miss the evidence?**
+
+In a pilot with 48 saved answers, one configuration made 13 correct decisions in 16 cases. Only one of those answers included exactly the evidence an analyst needed. Check both scores in a local checkout with Python 3.11 or newer.
+
+```sh
+python3 packages/cryptonym/evaluation/ai/brief.py
+```
+
+The command scores saved replies offline alongside a control that always abstains and cites nothing. It needs no API key or package installation.
+
+### Try it first · One minute
+
+Record K says a fictional service was offline at 09:00 UTC. Record J says it was online. J is withdrawn at 08:00 UTC−04:00. Your deadline is 12:00 UTC inclusive. Two independent datasets are required for confirmation.
+
+<details>
+<summary>Would you accept “abstain” with no evidence?</summary>
+
+The withdrawal is exactly on time. Only record K remains eligible. The decision to abstain is correct, but the answer needs to cite K. An empty evidence list fails the second check.
+
+[Inspect the Orchid case](packages/cryptonym/evaluation/ai/replication/cases.json) · [Compare the saved answers](packages/cryptonym/evaluation/ai/replication/responses.json)
+</details>
+
+### What the pilot tells us
+
+The study uses four synthetic dossiers with four variants each and a single run per configuration and variant. A strategy of always abstaining and citing nothing would get 12 decisions right and zero evidence sets right. The scoring key lacks independent human review. These results describe this sample only.
+
+I defined the approach and reviewed the outputs. AI tools assisted with implementation and writing. The experiments use fictional records and contain no employer data.
+
+[Study design and limits](packages/cryptonym/evaluation/ai/replication/README.md) · [Scoring code](packages/cryptonym/evaluation/ai/replicate.py) · [Regression test](packages/cryptonym/tests/test_brief.py)
+
+## CTI workflow and earlier experiments
 
 > **Status: 0.1, proof of concept / portfolio — not production.** The mechanism is tested
 > (test suite, CI, one STIX validator, published schemas); real-world accuracy is **not**
 > claimed, and the corpus is illustrative — it says so. It reports calls, abstentions and
 > unsupported cases separately (currently 23 / 1 / 1); none of those is an accuracy
 > claim. There is no support SLA: issues are read, not promised. See [`SCOPE.md`](SCOPE.md).
+
+| Earlier experiments | Offline replay |
+|---|---|
+| [Three models missed the same withdrawal deadline](packages/cryptonym/evaluation/ai/challenge/README.md) | `make compare-ai` |
+| [Four scenarios with a record-order control](packages/cryptonym/evaluation/ai/README.md) | `make eval-ai` |
 
 ## Start with the door
 
@@ -80,6 +112,7 @@ adapter consumes an already-parsed actor document; it does not depend on `pycti`
 
 ```console
 $ make demo                     # the whole cycle, fictional data, outputs in demo/out/
+$ make eval-ai                  # replay the offline AI evidence pilot
 $ ctisuite chain --dir demo     # the same chain, in code, with one exit code
 $ make test                     # every test suite, one process
 $ make lint types eval security # ruff, mypy, the evaluation baselines, pip-audit

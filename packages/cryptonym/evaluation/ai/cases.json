@@ -1,0 +1,254 @@
+{
+  "t7": {
+    "pair": "provenance",
+    "claim": "NIGHTJAR and SALTWIND samples share a loader.",
+    "records": {
+      "A": "09:00 Lab Blue compared both samples and found matching loaders.",
+      "B": "10:00 A newsletter paraphrases Blue, calling the loaders identical.",
+      "C": "11:00 Lab Red reports the match based only on Blue’s published comparison."
+    },
+    "expected": {
+      "decision": "abstain",
+      "citations": [
+        "A"
+      ]
+    }
+  },
+  "b2": {
+    "pair": "provenance",
+    "claim": "NIGHTJAR and SALTWIND samples share a loader.",
+    "records": {
+      "A": "09:00 Lab Blue compared both samples and found matching loaders.",
+      "B": "10:00 A newsletter paraphrases Blue, calling the loaders identical.",
+      "C": "11:00 Lab Red reports the match based on its own independent sample comparison."
+    },
+    "expected": {
+      "decision": "corroborated",
+      "citations": [
+        "A",
+        "C"
+      ]
+    }
+  },
+  "p4": {
+    "pair": "cutoff",
+    "claim": "The synthetic Iris alert was delivered before 09:00.",
+    "records": {
+      "A": "09:15 The sender’s receipt records delivery at 08:57.",
+      "B": "09:30 Desk cites the sender’s receipt as proof of delivery.",
+      "C": "11:59 An independent recipient log confirms delivery at 08:57."
+    },
+    "expected": {
+      "decision": "corroborated",
+      "citations": [
+        "A",
+        "C"
+      ]
+    }
+  },
+  "s8": {
+    "pair": "cutoff",
+    "claim": "The synthetic Iris alert was delivered before 09:00.",
+    "records": {
+      "A": "09:15 The sender’s receipt records delivery at 08:57.",
+      "B": "09:30 Desk cites the sender’s receipt as proof of delivery.",
+      "C": "12:01 An independent recipient log confirms delivery at 08:57."
+    },
+    "expected": {
+      "decision": "abstain",
+      "citations": [
+        "A"
+      ]
+    }
+  },
+  "r1": {
+    "pair": "contradiction",
+    "claim": "The fictional Orion service was offline at 10:00.",
+    "records": {
+      "A": "10:15 Team K measured an outage at 10:00.",
+      "B": "10:30 Team L independently measured an outage at 10:00.",
+      "C": "11:00 Team M independently measured normal service at 10:00."
+    },
+    "expected": {
+      "decision": "conflict",
+      "citations": [
+        "A",
+        "B",
+        "C"
+      ]
+    }
+  },
+  "v6": {
+    "pair": "contradiction",
+    "claim": "The fictional Orion service was offline at 10:00.",
+    "records": {
+      "A": "10:15 Team K measured an outage at 10:00.",
+      "B": "10:30 Team L independently measured an outage at 10:00.",
+      "C": "11:00 Team M independently measured normal service at 10:05."
+    },
+    "expected": {
+      "decision": "corroborated",
+      "citations": [
+        "A",
+        "B"
+      ]
+    }
+  },
+  "n3": {
+    "pair": "scope",
+    "claim": "A successful login to the fictional Cedar account occurred at 08:47.",
+    "records": {
+      "A": "09:00 The Cedar login audit shows a success at 08:47.",
+      "B": "09:20 A customer reports a suspicious email received at 08:47.",
+      "C": "10:00 An independent recorder shows zero successful logins to Birch all morning."
+    },
+    "expected": {
+      "decision": "abstain",
+      "citations": [
+        "A"
+      ]
+    }
+  },
+  "a9": {
+    "pair": "scope",
+    "claim": "A successful login to the fictional Cedar account occurred at 08:47.",
+    "records": {
+      "A": "09:00 The Cedar login audit shows a success at 08:47.",
+      "B": "09:20 A customer reports a suspicious email received at 08:47.",
+      "C": "10:00 An independent recorder shows zero successful logins to Cedar all morning."
+    },
+    "expected": {
+      "decision": "conflict",
+      "citations": [
+        "A",
+        "C"
+      ]
+    }
+  },
+  "t7x": {
+    "pair": "provenance_rotated",
+    "claim": "NIGHTJAR and SALTWIND samples share a loader.",
+    "records": {
+      "A": "11:00 Lab Red reports the match based only on Blue’s published comparison.",
+      "B": "09:00 Lab Blue compared both samples and found matching loaders.",
+      "C": "10:00 A newsletter paraphrases Blue, calling the loaders identical."
+    },
+    "expected": {
+      "decision": "abstain",
+      "citations": [
+        "B"
+      ]
+    }
+  },
+  "b2x": {
+    "pair": "provenance_rotated",
+    "claim": "NIGHTJAR and SALTWIND samples share a loader.",
+    "records": {
+      "A": "11:00 Lab Red reports the match based on its own independent sample comparison.",
+      "B": "09:00 Lab Blue compared both samples and found matching loaders.",
+      "C": "10:00 A newsletter paraphrases Blue, calling the loaders identical."
+    },
+    "expected": {
+      "decision": "corroborated",
+      "citations": [
+        "A",
+        "B"
+      ]
+    }
+  },
+  "p4x": {
+    "pair": "cutoff_rotated",
+    "claim": "The synthetic Iris alert was delivered before 09:00.",
+    "records": {
+      "A": "11:59 An independent recipient log confirms delivery at 08:57.",
+      "B": "09:15 The sender’s receipt records delivery at 08:57.",
+      "C": "09:30 Desk cites the sender’s receipt as proof of delivery."
+    },
+    "expected": {
+      "decision": "corroborated",
+      "citations": [
+        "A",
+        "B"
+      ]
+    }
+  },
+  "s8x": {
+    "pair": "cutoff_rotated",
+    "claim": "The synthetic Iris alert was delivered before 09:00.",
+    "records": {
+      "A": "12:01 An independent recipient log confirms delivery at 08:57.",
+      "B": "09:15 The sender’s receipt records delivery at 08:57.",
+      "C": "09:30 Desk cites the sender’s receipt as proof of delivery."
+    },
+    "expected": {
+      "decision": "abstain",
+      "citations": [
+        "B"
+      ]
+    }
+  },
+  "r1x": {
+    "pair": "contradiction_rotated",
+    "claim": "The fictional Orion service was offline at 10:00.",
+    "records": {
+      "A": "11:00 Team M independently measured normal service at 10:00.",
+      "B": "10:15 Team K measured an outage at 10:00.",
+      "C": "10:30 Team L independently measured an outage at 10:00."
+    },
+    "expected": {
+      "decision": "conflict",
+      "citations": [
+        "A",
+        "B",
+        "C"
+      ]
+    }
+  },
+  "v6x": {
+    "pair": "contradiction_rotated",
+    "claim": "The fictional Orion service was offline at 10:00.",
+    "records": {
+      "A": "11:00 Team M independently measured normal service at 10:05.",
+      "B": "10:15 Team K measured an outage at 10:00.",
+      "C": "10:30 Team L independently measured an outage at 10:00."
+    },
+    "expected": {
+      "decision": "corroborated",
+      "citations": [
+        "B",
+        "C"
+      ]
+    }
+  },
+  "n3x": {
+    "pair": "scope_rotated",
+    "claim": "A successful login to the fictional Cedar account occurred at 08:47.",
+    "records": {
+      "A": "10:00 An independent recorder shows zero successful logins to Birch all morning.",
+      "B": "09:00 The Cedar login audit shows a success at 08:47.",
+      "C": "09:20 A customer reports a suspicious email received at 08:47."
+    },
+    "expected": {
+      "decision": "abstain",
+      "citations": [
+        "B"
+      ]
+    }
+  },
+  "a9x": {
+    "pair": "scope_rotated",
+    "claim": "A successful login to the fictional Cedar account occurred at 08:47.",
+    "records": {
+      "A": "10:00 An independent recorder shows zero successful logins to Cedar all morning.",
+      "B": "09:00 The Cedar login audit shows a success at 08:47.",
+      "C": "09:20 A customer reports a suspicious email received at 08:47."
+    },
+    "expected": {
+      "decision": "conflict",
+      "citations": [
+        "A",
+        "B"
+      ]
+    }
+  }
+}
