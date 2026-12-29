@@ -21,7 +21,8 @@ Two things move it down:
   cited or not, and so are two reports from one publisher (``sources.py``);
 * **contradiction is not density** — if the diagnostic evidence that contradicts the
   favoured hypothesis outweighs the diagnostic evidence that supports it, the ceiling
-  drops one step. Three strong items pointing the other way do not raise a grade.
+  drops one step. The findings of one source add up, but a copy of another source adds
+  nothing to either side. Three strong items pointing the other way do not raise a grade.
 """
 
 from __future__ import annotations
@@ -29,8 +30,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from cti_method.ach import voices_weight
 from cti_method.confidence import Confidence
-from cti_method.evidence import DIAGNOSTIC_TYPES, Consistency, Evidence
+from cti_method.evidence import Consistency, Evidence
 from cti_method.sources import attribute, independent_ids, registry
 
 _RANK = {Confidence.LOW: 1, Confidence.MODERATE: 2, Confidence.HIGH: 3}
@@ -113,14 +115,9 @@ def profile(
     inconsistent = 0.0
     consistent = 0.0
     if favoured:
-        for item in evidence:
-            if item.type not in DIAGNOSTIC_TYPES or not item.is_discriminating():
-                continue
-            verdict = item.consistency.get(favoured, Consistency.NEUTRAL)
-            if verdict is Consistency.INCONSISTENT:
-                inconsistent += item.weight
-            elif verdict is Consistency.CONSISTENT:
-                consistent += item.weight
+        weighed = [item for item in evidence if item.diagnostic and item.is_discriminating()]
+        inconsistent = voices_weight(weighed, favoured, Consistency.INCONSISTENT, known, combine=sum)
+        consistent = voices_weight(weighed, favoured, Consistency.CONSISTENT, known, combine=sum)
 
     return EvidenceProfile(
         evidence=len(evidence),

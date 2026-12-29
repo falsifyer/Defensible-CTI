@@ -35,6 +35,7 @@ sources registered with a publisher can support it.
 
 The ceiling drops one step when the diagnostic evidence that **contradicts** the favoured
 hypothesis outweighs the diagnostic evidence that supports it: density is not direction.
+The findings of one source add up; a copy of another source adds nothing to either side.
 
 A grade below the ceiling is allowed (an analyst may be more cautious than the evidence).
 A grade above it is `grade-exceeds-evidence`, a high finding: the tool refuses. A claim

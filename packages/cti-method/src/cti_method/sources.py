@@ -12,7 +12,7 @@ whether or not the dossier cites that origin.
 
 from __future__ import annotations
 
-from collections.abc import Hashable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import cache
 from typing import Any, TypeVar
@@ -127,18 +127,29 @@ def independent_ids(ids: list[str], sources: dict[str, SourceRef]) -> list[str]:
     return [ids[i] for i in distinct_voices(*_lineage(ids, sources))]
 
 
-def voice_score(weights: Mapping[str, float], sources: Mapping[str, SourceRef]) -> float:
+def voice_score(
+    weights: Mapping[str, float],
+    sources: Mapping[str, SourceRef],
+    combine: Callable[[Iterable[float]], float] = max,
+) -> float:
     """The most weight that sources sharing no voice and no origin can add up to.
 
     With every weight at 1 it is the number of independent voices. Being a maximum, it does
     not depend on the order or the names of the sources, repeating one changes nothing, and
     a new source can only raise it by what it does not share with the others.
+
+    ``combine`` joins the reports of one publisher. ``max`` hears the publisher once; ``sum``
+    adds its findings up. Copies never add up.
     """
     ids = list(weights)
-    heaviest: dict[frozenset[str], float] = {}
+    # Only reports that declare no origin can add up: the others repeat something.
+    spoken: dict[tuple[str, frozenset[str]], float] = {}
     for source_id, voice, origin in zip(ids, *_lineage(ids, sources), strict=True):
-        lineage = frozenset({voice} | origin)
-        heaviest[lineage] = max(heaviest.get(lineage, 0.0), weights[source_id])
+        key = (source_id if origin else voice, frozenset({voice} | origin))
+        spoken[key] = combine((spoken.get(key, 0.0), weights[source_id]))
+    heaviest: dict[frozenset[str], float] = {}
+    for (_, lineage), weight in spoken.items():
+        heaviest[lineage] = max(heaviest.get(lineage, 0.0), weight)
 
     overlaps = {one: {two for two in heaviest if not one.isdisjoint(two)} for one in heaviest}
 
