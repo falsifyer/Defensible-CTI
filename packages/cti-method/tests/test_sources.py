@@ -185,6 +185,22 @@ def test_an_unregistered_name_and_its_publisher_stay_one_voice() -> None:
     assert inconsistency_counts([_against("s1"), loose], ["x"], sources) == {"x": 1}
 
 
+@pytest.mark.parametrize(
+    ("sources", "cited"),
+    [
+        ([{"id": "text:acme", "publisher": "Other"}], "text:acme"),
+        ([], "text:acme"),
+        ([{"id": "copy", "derived_from": ["text:acme"]}], "copy"),
+    ],
+)
+def test_loose_text_cannot_replace_an_opaque_source_id(sources: list[dict], cited: str) -> None:
+    loose = Evidence("E1", "s", "Acme", EvidenceType.CODE, {"x": Consistency.INCONSISTENT})
+    evidence = [_against(cited, "A"), loose, replace(loose, id="E2")]
+    for order in (evidence, evidence[::-1]):
+        assert inconsistency_counts(order, ["x"], sources) == {"x": 2}
+        assert inconsistency_scores(order, ["x"], sources) == {"x": round(1.0 + loose.weight, 4)}
+
+
 def test_an_id_that_equals_a_publisher_is_not_that_publisher() -> None:
     known = registry(
         [{"id": "acme"}, {"id": "other", "publisher": "acme"}, {"id": "copy", "derived_from": ["acme"]}]

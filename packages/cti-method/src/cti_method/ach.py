@@ -74,6 +74,10 @@ def _contradiction(
     name. A voice contributes at most its strongest inconsistency, so neither restating a
     claim nor copying it moves the ranking.
     """
+    # Loose names need internal ids that cannot shadow a real id, even an uncited origin.
+    reserved = set(known) | {item.source_id for item in evidence}
+    reserved.update(parent for source in known.values() for parent in source.derived_from)
+    loose_ids: dict[str, str] = {}
     sources = dict(known)
     weights: dict[str, float] = {}
     for item in evidence:
@@ -81,8 +85,15 @@ def _contradiction(
             continue
         key = attribute(item.source, item.source_id, known).key
         if not item.source_id:
-            text, key = key, f"text:{key}"
-            sources[key] = SourceRef(id=key, publisher=text)
+            text = key
+            if text not in loose_ids:
+                candidate = f"text:{text}"
+                while candidate in reserved:
+                    candidate += ":"
+                reserved.add(candidate)
+                loose_ids[text] = candidate
+                sources[candidate] = SourceRef(id=candidate, publisher=text)
+            key = loose_ids[text]
         weights[key] = max(weights.get(key, 0.0), item.weight if weighted else 1.0)
     return voice_score(weights, sources)
 
