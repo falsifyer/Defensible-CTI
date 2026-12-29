@@ -155,8 +155,8 @@ def voice_score(
     # before the component search, especially for large flat source registries.
     by_origin: dict[str, set[frozenset[str]]] = {}
     for lineage in heaviest:
-        for origin in lineage:
-            by_origin.setdefault(origin, set()).add(lineage)
+        for ancestor in lineage:
+            by_origin.setdefault(ancestor, set()).add(lineage)
     overlaps = {
         lineage: {other for origin in lineage for other in by_origin[origin]}
         for lineage in heaviest

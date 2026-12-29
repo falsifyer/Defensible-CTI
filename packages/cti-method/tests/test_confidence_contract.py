@@ -10,10 +10,10 @@ from cti_method.ach import consistent_with_everything, inconsistency_counts
 from cti_method.evidence import Consistency, Evidence, EvidenceType
 from cti_method.grading import ceiling, check_declared, profile
 
-C, I, N = Consistency.CONSISTENT, Consistency.INCONSISTENT, Consistency.NEUTRAL
+C, AGAINST, N = Consistency.CONSISTENT, Consistency.INCONSISTENT, Consistency.NEUTRAL
 REGISTRY = [{"id": "a", "publisher": "Alpha"}, {"id": "b", "publisher": "Beta"}]
-ONE = Evidence("E1", "one", "Alpha", EvidenceType.CODE, {"x": C, "y": I}, "a", direct=True)
-TWO = Evidence("E2", "two", "Beta", EvidenceType.CODE, {"x": I, "y": C}, "b", direct=True)
+ONE = Evidence("E1", "one", "Alpha", EvidenceType.CODE, {"x": C, "y": AGAINST}, "a", direct=True)
+TWO = Evidence("E2", "two", "Beta", EvidenceType.CODE, {"x": AGAINST, "y": C}, "b", direct=True)
 
 
 @pytest.mark.parametrize("mode", ["ach", "claim"])
