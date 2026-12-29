@@ -1,6 +1,7 @@
 {
+  "schema_version": "1.0",
   "id": "voltzite-vs-volt-typhoon",
-  "version": "1.0",
+  "version": "1.0.1",
   "question": "Is VOLTZITE the same actor as Volt Typhoon?",
   "tlp": "TLP:CLEAR",
   "subjects": [
@@ -13,11 +14,54 @@
     }
   ],
   "hypotheses": ["same_actor", "distinct_but_overlapping", "brokered_shared_access"],
+  "sources": [
+    {
+      "id": "dragos-yir-2026",
+      "publisher": "Dragos",
+      "title": "OT/ICS Cybersecurity Report 2026: Year in Review",
+      "url": "https://www.dragos.com/resources/press-release/dragos-2026-year-in-review-new-ot-threats-ransomware",
+      "date": "2026-02-17",
+      "derived_from": [],
+      "origin": "stated",
+      "origin_note": "First-party for the SYLVANITE handoff: Dragos says it observed it during its own incident response. What the Volt Typhoon overlap rests on is not stated."
+    },
+    {
+      "id": "cisa-aa24-038a",
+      "publisher": "CISA",
+      "title": "AA24-038A, joint advisory with NSA, FBI and partners",
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-038a",
+      "date": "2024-02-07",
+      "derived_from": [],
+      "origin": "partly-unknown",
+      "origin_note": "The intrusion findings come from the authoring agencies' incident response. The origin of the alias list, Voltzite included, is not stated."
+    },
+    {
+      "id": "mitre-g1017",
+      "publisher": "MITRE",
+      "title": "ATT&CK Group G1017, Volt Typhoon (v2.0)",
+      "url": "https://attack.mitre.org/groups/G1017",
+      "date": "2026-07-31",
+      "derived_from": ["cisa-aa24-038a", "dragos-yir-2026"],
+      "origin": "stated",
+      "origin_note": "Compiles cited reporting: the Voltzite associated name cites AA24-038A and the SYLVANITE sentence cites the Dragos 2026 report."
+    },
+    {
+      "id": "unit42-insidious-taurus",
+      "publisher": "Palo Alto Networks Unit 42",
+      "title": "Threat Brief on Insidious Taurus (Volt Typhoon)",
+      "url": "https://unit42.paloaltonetworks.com/volt-typhoon-threat-brief/",
+      "date": "2024-02-14",
+      "derived_from": [],
+      "origin": "unknown",
+      "origin_note": "Cites AA24-038A and also its own incident response. It gives no source for the alias list that includes Voltzite, so no derivation is declared."
+    }
+  ],
   "evidence": [
     {
       "id": "E1",
       "statement": "Dragos describes VOLTZITE as sharing 'extensive technical overlaps' rather than declaring it identical",
       "source": "Dragos OT/ICS 2026",
+      "source_id": "dragos-yir-2026",
       "type": "linguistic",
       "consistency": {"same_actor": "I", "distinct_but_overlapping": "C", "brokered_shared_access": "C"}
     },
@@ -25,6 +69,7 @@
       "id": "E2",
       "statement": "VOLTZITE is Dragos's analyst designation for the OT-facing activity, not an identity claim",
       "source": "Dragos OT/ICS 2026",
+      "source_id": "dragos-yir-2026",
       "type": "structural",
       "consistency": {"same_actor": "0", "distinct_but_overlapping": "C", "brokered_shared_access": "0"}
     },
@@ -32,6 +77,7 @@
       "id": "E3",
       "statement": "CISA lists Voltzite among the aliases in its Volt Typhoon advisory",
       "source": "CISA AA24-038A",
+      "source_id": "cisa-aa24-038a",
       "type": "structural",
       "consistency": {"same_actor": "C", "distinct_but_overlapping": "0", "brokered_shared_access": "0"}
     },
@@ -39,6 +85,7 @@
       "id": "E4",
       "statement": "MITRE records the tracking names as Associated Groups, explicitly weaker than 'same actor'",
       "source": "MITRE ATT&CK G1017",
+      "source_id": "mitre-g1017",
       "type": "structural",
       "consistency": {"same_actor": "I", "distinct_but_overlapping": "C", "brokered_shared_access": "0"}
     },
@@ -46,6 +93,7 @@
       "id": "E5",
       "statement": "Same targeting: critical infrastructure and OT (communications, energy, transport, water)",
       "source": "CISA AA24-038A; Dragos OT/ICS 2026",
+      "source_id": "cisa-aa24-038a",
       "type": "tactics",
       "consistency": {"same_actor": "C", "distinct_but_overlapping": "C", "brokered_shared_access": "C"}
     },
@@ -53,6 +101,7 @@
       "id": "E6",
       "statement": "Same tradecraft: living-off-the-land, valid accounts, SOHO proxying",
       "source": "CISA AA24-038A; MITRE ATT&CK G1017",
+      "source_id": "cisa-aa24-038a",
       "type": "tactics",
       "consistency": {"same_actor": "C", "distinct_but_overlapping": "C", "brokered_shared_access": "C"}
     },
@@ -60,6 +109,7 @@
       "id": "E7",
       "statement": "SYLVANITE establishes footholds on edge devices and hands them to Volt Typhoon / VOLTZITE",
       "source": "MITRE ATT&CK; Dragos OT/ICS 2026",
+      "source_id": "dragos-yir-2026",
       "type": "infrastructure",
       "consistency": {"same_actor": "I", "distinct_but_overlapping": "C", "brokered_shared_access": "C"}
     },
@@ -67,6 +117,7 @@
       "id": "E8",
       "statement": "Stage 2 ICS Cyber Kill Chain activity attributed to VOLTZITE",
       "source": "Dragos OT/ICS 2026",
+      "source_id": "dragos-yir-2026",
       "type": "tactics",
       "consistency": {"same_actor": "0", "distinct_but_overlapping": "C", "brokered_shared_access": "C"}
     },
@@ -74,6 +125,7 @@
       "id": "E9",
       "statement": "No public statement by any vendor asserting identity; the language used is overlap",
       "source": "MITRE ATT&CK; Dragos OT/ICS 2026; Palo Alto Unit 42",
+      "source_id": "dragos-yir-2026",
       "type": "linguistic",
       "consistency": {"same_actor": "I", "distinct_but_overlapping": "C", "brokered_shared_access": "C"}
     },
@@ -81,6 +133,7 @@
       "id": "E10",
       "statement": "Government advisories list Voltzite as an alias, implying sameness at the campaign level",
       "source": "CISA AA24-038A",
+      "source_id": "cisa-aa24-038a",
       "type": "structural",
       "consistency": {"same_actor": "C", "distinct_but_overlapping": "0", "brokered_shared_access": "0"}
     }
@@ -94,7 +147,17 @@
   "gaps": [
     "Vendor taxonomy is internal and seldom explained; 'overlap' is not a standardised term.",
     "Dragos's 2026 report is the load-bearing source and represents a single vendor.",
-    "No access to private telemetry or shared-infrastructure analysis; the assessment is bounded by that."
+    "No access to private telemetry or shared-infrastructure analysis; the assessment is bounded by that.",
+    "Origin unknown: where did CISA take the Voltzite alias in AA24-038A from? The advisory does not say.",
+    "Origin unknown: where did Unit 42 take the Voltzite alias from, AA24-038A or its own tracking? The brief does not say.",
+    "Origin unknown: what does Dragos's overlap between VOLTZITE and Volt Typhoon rest on? The release does not say."
   ],
-  "revisions": [{"version": "1.0", "date": "2026-10-09", "change": "First release."}]
+  "revisions": [
+    {"version": "1.0", "date": "2026-10-09", "change": "First release."},
+    {
+      "version": "1.0.1",
+      "date": "2026-12-29",
+      "change": "Sources registered with their stated origin; unknown origins listed as gaps. No statement, consistency value, weight or judgement changed."
+    }
+  ]
 }
