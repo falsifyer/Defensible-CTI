@@ -1,10 +1,10 @@
-"""Revisión estructural previa a la entrega. No necesita respuestas de referencia."""
+"""Structural review before delivery. It needs no reference answers."""
 
 from score import parse
 
 
 def review(records, raw):
-    """Devuelve motivos para retener una salida, nunca certifica independencia."""
+    """Return reasons to hold an output; it never certifies independence."""
     answer = parse(raw)
     if answer is None:
         return ["invalid_format"]

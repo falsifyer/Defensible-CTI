@@ -1,4 +1,4 @@
-"""Verifica los contrastes, la reproducción y el filtro sin clave de respuestas."""
+"""Check the contrasts, the replay and the filter that needs no answer key."""
 
 import json
 import subprocess
@@ -10,7 +10,7 @@ DATA = ROOT / "challenge"
 
 
 def run(*args):
-    # Solo ejecuta el intérprete actual y el evaluador local con datos de prueba.
+    # Only runs the current interpreter and the local scorer on test data.
     return subprocess.check_output(  # noqa: S603
         [sys.executable, str(ROOT / "compare.py"), *args], text=True
     )

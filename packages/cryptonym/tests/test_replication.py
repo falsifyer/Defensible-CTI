@@ -1,4 +1,4 @@
-"""Pruebas del nuevo lote sin inferencia externa."""
+"""Test the new batch without external inference."""
 
 import json
 import subprocess
@@ -13,7 +13,7 @@ CASES = json.loads((DATA / "cases.json").read_text())
 
 
 def run(*args):
-    # Ruta local fija y argumentos de las pruebas.
+    # Fixed local path, with arguments from the tests.
     return json.loads(
         subprocess.check_output(  # noqa: S603
             [sys.executable, str(ROOT / "replicate.py"), *args], text=True
