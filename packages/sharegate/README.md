@@ -26,7 +26,9 @@ From `object_marking_refs`, not from a regex over the serialised document:
 - two marked objects that reference different labels are a **conflict** (high);
 - `TLP:CLEAR` on a bundle of IP observables is **not** a leak: an indicator is not a
   confession. The sensitive-content heuristic reads only fields a human wrote, and it is a
-  **medium** guard — it surfaces, it does not block.
+  **medium** guard — it surfaces, it does not block;
+- a `user-account` or `email-addr` observable marked `CLEAR`/`GREEN` **is** surfaced (medium):
+  it may belong to a victim, and the gate cannot tell.
 - **Expiry**: with `--today`, an expired indicator is a medium finding, and a bundle whose
   indicators have *all* expired is not shareable — it is not intelligence any more.
 

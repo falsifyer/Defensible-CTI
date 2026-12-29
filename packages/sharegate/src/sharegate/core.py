@@ -29,6 +29,12 @@ _SENSITIVE_RE = re.compile(
     re.IGNORECASE,
 )
 
+#: Observables whose values usually name a person or their account. IPs and domains are left
+#: out: publishing them is the normal case in CTI.
+_IDENTITY_TYPES = frozenset({"email-addr", "user-account"})
+_PERMISSIVE = frozenset({"CLEAR", "GREEN", "WHITE"})
+_MAX_IDS_SHOWN = 3
+
 
 def tlp_policy() -> list[dict[str, Any]]:
     """Return the TLP 2.0 policy table (the ground truth this gate applies)."""
@@ -78,6 +84,20 @@ def _narrative_text(bundle: dict[str, Any]) -> str:
     return "\n".join(parts)
 
 
+def _permissive_identities(bundle: dict[str, Any], resolved: dict[str, set[str]]) -> list[str]:
+    """Ids of the account and email observables whose **own** marking is permissive.
+
+    Unmarked ones are not listed: a missing marking is not a permissive one.
+    """
+    return [
+        str(obj.get("id"))
+        for obj in bundle.get("objects") or []
+        if isinstance(obj, dict)
+        and obj.get("type") in _IDENTITY_TYPES
+        and resolved.get(str(obj.get("id")), set()) & _PERMISSIVE
+    ]
+
+
 def check_tlp(document: str | dict[str, Any]) -> dict[str, Any]:
     """Check a product's TLP marking against the FIRST TLP 2.0 rules.
 
@@ -88,8 +108,12 @@ def check_tlp(document: str | dict[str, Any]) -> dict[str, Any]:
     Flags a missing marking, conflicting markings, the deprecated ``TLP:WHITE``, and a
     permissive marking on content that looks sensitive. The last one is a **medium**
     guard, not a blocker: it is a heuristic and it does not get to refuse a product.
+
+    Account and email observables marked permissively get their own medium finding. It
+    names the objects by id and never repeats the value.
     """
     findings: list[dict[str, str]] = []
+    identities: list[str] = []
     if isinstance(document, dict) and document.get("type") == "bundle":
         resolved, _ = referenced_markings(document)
         labels = sorted({item for values in resolved.values() for item in values})
@@ -97,6 +121,7 @@ def check_tlp(document: str | dict[str, Any]) -> dict[str, Any]:
         source = "references"
         narrative = _narrative_text(document)
         effective = effective_marking(document)
+        identities = _permissive_identities(document, resolved)
     else:
         text = document if isinstance(document, str) else json.dumps(document)
         labels = [match.group(1).upper() for match in _TLP_RE.finditer(text)]
@@ -131,6 +156,18 @@ def check_tlp(document: str | dict[str, Any]) -> dict[str, Any]:
                     MEDIUM,
                     f"Permissive marking ({shown}) on content that looks sensitive "
                     f"({', '.join(sensitive)}): review the marking",
+                )
+            )
+        if identities:
+            shown = ", ".join(identities[:_MAX_IDS_SHOWN])
+            if len(identities) > _MAX_IDS_SHOWN:
+                shown += f" and {len(identities) - _MAX_IDS_SHOWN} more"
+            findings.append(
+                finding(
+                    "tlp-identity-permissive",
+                    MEDIUM,
+                    f"{len(identities)} account or email observable(s) with a permissive marking "
+                    f"({shown}): check that none belongs to a victim or a private person",
                 )
             )
 
