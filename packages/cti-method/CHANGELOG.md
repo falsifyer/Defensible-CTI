@@ -12,6 +12,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `independent_registered_sources`; in `policy()`, `two_independent_sources` is now
   `two_independent_registered_sources`.
 
+- **The assessment schema describes the source registry** (`sources`) and `source_id`. Both
+  stay optional, so `schema_version` does not change.
 
 ### Fixed
 

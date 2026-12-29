@@ -48,6 +48,7 @@
           "id": { "type": "string", "minLength": 1 },
           "statement": { "type": "string", "minLength": 1 },
           "source": { "type": "string", "minLength": 1 },
+          "source_id": { "type": "string", "minLength": 1, "description": "The `id` of the entry in `sources` this item comes from. Without it the source is compared as text and cannot support `high`." },
           "type": {
             "enum": ["infrastructure", "code", "operator", "tactics", "linguistic", "structural", "open_source"],
             "description": "Only infrastructure, code and operator can carry an identity claim; the rest are non-diagnostic."
@@ -57,6 +58,25 @@
             "additionalProperties": { "enum": ["C", "I", "0"] },
             "description": "C consistent, I inconsistent, 0 neutral. A hypothesis not addressed is neutral, not support."
           }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "description": "The source registry: who said it, and who repeats whom. `high` needs two independent sources registered here with a `publisher`.",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "publisher": { "type": "string", "description": "Who speaks. Two sources from one publisher are one voice; a source with none does not count towards `high`." },
+          "url": { "type": "string" },
+          "derived_from": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "description": "Ids of the sources this one repeats. The whole chain is followed, so two copies of one origin are one voice even if no item cites the origin."
+          },
+          "reliability": { "enum": ["A", "B", "C", "D", "E", "F", ""], "description": "Admiralty reliability band of the source. Informative: the ranking weighs the band of each evidence item." }
         }
       }
     },

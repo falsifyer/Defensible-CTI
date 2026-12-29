@@ -10,6 +10,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from cti_method import schema
 from cti_method.ach import inconsistency_counts, inconsistency_scores, tied_at_top
 from cti_method.adjudication import (
     Adjudication,
@@ -199,3 +200,36 @@ def test_the_ranking_ignores_the_order_of_the_evidence(
     shuffled = random.sample(evidence, len(evidence))
     assert inconsistency_scores(evidence, ["x"], sources) == inconsistency_scores(shuffled, ["x"], sources)
     assert inconsistency_counts(evidence, ["x"], sources) == inconsistency_counts(shuffled, ["x"], sources)
+
+
+# ------------------------------------------------------------------ the schema
+
+
+@pytest.mark.parametrize(
+    ("change", "valid"),
+    [
+        ({"sources": [{"id": "s1", "publisher": "A", "derived_from": ["s2"], "title": "extra is allowed"}]}, True),
+        ({"sources": [{"publisher": "A"}]}, False),
+        ({"sources": [{"id": "s1", "derived_from": "s2"}]}, False),
+        ({"sources": {"s1": {"publisher": "A"}}}, False),
+        ({}, True),
+    ],
+)
+def test_the_assessment_schema_describes_the_registry(change: dict, valid: bool) -> None:
+    jsonschema = pytest.importorskip("jsonschema")
+    document = {
+        "schema_version": "1.0",
+        "id": "a-1",
+        "question": "?",
+        "hypotheses": ["x", "y"],
+        "evidence": [
+            {
+                "id": "E1", "statement": "s", "source": "A", "source_id": "s1",
+                "type": "code", "consistency": {"x": "C"},
+            }
+        ],
+        "judgement": {"confidence": "low"},
+        **change,
+    }
+    validator = jsonschema.Draft202012Validator(schema.document("assessment"))
+    assert validator.is_valid(document) is valid
