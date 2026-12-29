@@ -12,7 +12,7 @@
 
 UV ?= uv
 
-.PHONY: replicate-ai compare-ai eval-ai install demo test lint types eval security build clean
+.PHONY: benchmark-v2 replicate-ai compare-ai eval-ai install demo test lint types eval security build clean
 
 install:
 	$(UV) sync --all-packages --all-extras
@@ -51,3 +51,6 @@ compare-ai:
 
 replicate-ai:
 	@python3 packages/cryptonym/evaluation/ai/replicate.py
+
+benchmark-v2:
+	@python3 packages/cryptonym/evaluation/ai/benchmark_v2.py --check
