@@ -10,11 +10,13 @@ from cryptonym.ingest.fetch import MAX_FETCH_BYTES, attack_stix_url, fetch_json
 from cryptonym.security import SecurityValidationError
 
 
+@pytest.mark.usefixtures("example_com_dns")
 def test_fetch_json_parses_with_injected_fetcher() -> None:
     data = fetch_json("https://example.com/x.json", fetcher=lambda url: json.dumps({"a": 1}))
     assert data == {"a": 1}
 
 
+@pytest.mark.usefixtures("example_com_dns")
 def test_fetch_json_rejects_non_json() -> None:
     with pytest.raises(SecurityValidationError, match="JSON"):
         fetch_json("https://example.com/x", fetcher=lambda url: "<html>not json</html>")
@@ -25,6 +27,7 @@ def test_fetch_json_rejects_plain_http() -> None:
         fetch_json("http://example.com", fetcher=lambda url: "{}")
 
 
+@pytest.mark.usefixtures("example_com_dns")
 def test_fetch_json_enforces_size_cap() -> None:
     with pytest.raises(SecurityValidationError, match="size"):
         fetch_json("https://example.com", fetcher=lambda url: "x" * (MAX_FETCH_BYTES + 1))

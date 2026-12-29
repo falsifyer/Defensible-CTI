@@ -33,6 +33,7 @@ def test_capture_rejects_oversized_content() -> None:
         Snapshot.capture("https://example.com", "a" * (MAX_SNAPSHOT_BYTES + 1))
 
 
+@pytest.mark.usefixtures("example_com_dns")
 def test_fetch_validates_endpoint_and_delegates_to_injected_fetcher() -> None:
     snapshot = fetch("https://example.com/data", fetcher=lambda url: "payload")
     assert snapshot.content == "payload"
