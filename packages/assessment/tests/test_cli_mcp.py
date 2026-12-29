@@ -61,6 +61,53 @@ def test_assess_refuses_a_grade_the_evidence_cannot_support(tmp_path: Path, caps
     assert "grade-exceeds-evidence" in {item["code"] for item in json.loads(capsys.readouterr().out)["findings"]}
 
 
+@pytest.mark.parametrize(
+    ("sources", "cited"),
+    [
+        pytest.param(
+            [
+                {"id": "origin", "publisher": "Origin"},
+                {"id": "a", "publisher": "A", "derived_from": ["origin"]},
+                {"id": "b", "publisher": "B", "derived_from": ["origin"]},
+            ],
+            ["a", "b"],
+            id="two-copies-of-an-uncited-source",
+        ),
+        pytest.param(
+            [
+                {"id": "origin", "publisher": "Origin"},
+                {"id": "middle", "publisher": "Middle", "derived_from": ["origin"]},
+                {"id": "copy", "publisher": "Copy", "derived_from": ["middle"]},
+            ],
+            ["origin", "copy"],
+            id="copy-of-a-copy-with-the-middle-uncited",
+        ),
+    ],
+)
+def test_assess_refuses_high_when_the_voices_share_an_origin(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], sources: list[dict], cited: list[str]
+) -> None:
+    evidence = [
+        {
+            "id": f"E{number}",
+            "statement": "x",
+            "source": source_id,
+            "source_id": source_id,
+            "type": "infrastructure",
+            "consistency": {"a": "C", "b": "I"},
+        }
+        for number, source_id in enumerate(cited, start=1)
+    ]
+    path = tmp_path / "claim.json"
+    path.write_text(
+        json.dumps(_claim(sources=sources, evidence=evidence, judgement={"confidence": "high"})), encoding="utf-8"
+    )
+    assert main(["assess", str(path)]) == 1
+    verdict = json.loads(capsys.readouterr().out)
+    assert verdict["ceiling"] == "moderate"
+    assert "grade-exceeds-evidence" in {item["code"] for item in verdict["findings"]}
+
+
 def test_assess_refuses_a_claim_with_no_grade(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     path = tmp_path / "claim.json"
     path.write_text(json.dumps(_claim(judgement=None)), encoding="utf-8")

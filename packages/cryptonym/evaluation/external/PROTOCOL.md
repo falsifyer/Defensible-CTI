@@ -49,7 +49,8 @@ self-fulfilling exercise.
 
 ## 3. Source independence
 
-Two sources are one voice if they share a publisher or if one derives from the other.
+Two sources are one voice if they share a publisher, if one derives from the other, or if
+both derive from one origin, listed in the case or not.
 Record this structurally, not in prose:
 
 - `publisher` — the organisation that made the claim;

@@ -69,8 +69,9 @@ def test_no_hypothesis_is_refused() -> None:
 
 
 def test_ceiling_for_accepts_the_claim_mode() -> None:
-    result = ceiling_for(_document(direct=True, sources=SOURCES)["evidence"], mode="claim")
-    assert result["ceiling"] == "high"
+    evidence = _document(direct=True, sources=SOURCES)["evidence"]
+    assert ceiling_for(evidence, mode="claim", sources=SOURCES)["ceiling"] == "high"
+    assert ceiling_for(evidence, mode="claim")["ceiling"] == "moderate"
 
 
 def _codes(verdict: dict) -> set[str]:
