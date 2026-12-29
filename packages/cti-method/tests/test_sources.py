@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from itertools import combinations, permutations
+from random import Random
 
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from cti_method.ach import inconsistency_counts, inconsistency_scores, tied_at_top
 from cti_method.adjudication import (
     Adjudication,
     Source,
@@ -18,6 +21,7 @@ from cti_method.adjudication import (
     filter_adjudication,
     independent_sources,
 )
+from cti_method.evidence import Consistency, Evidence, EvidenceType
 from cti_method.sources import independent_ids, registry
 
 
@@ -126,3 +130,72 @@ def test_adjudication_follows_a_chain_back_to_an_unlisted_origin() -> None:
 @pytest.mark.parametrize("extra", [(), (_source("Other"),)])
 def test_adjudication_survives_a_cycle(extra: tuple[Source, ...]) -> None:
     assert _publishers(_source("A", "B"), _source("B", "A"), *extra) == ["A", *(s.publisher for s in extra)]
+
+
+# ------------------------------------------------------------------ the ranking
+
+
+def _against(source_id: str, reliability: str = "", kind: EvidenceType = EvidenceType.CODE) -> Evidence:
+    """One item from ``source_id`` that contradicts ``x`` and supports ``y``."""
+    return Evidence(
+        f"E-{source_id}", "s", source_id, kind,
+        {"x": Consistency.INCONSISTENT, "y": Consistency.CONSISTENT}, source_id, reliability,
+    )
+
+
+@pytest.mark.parametrize(
+    ("derived", "cited"),
+    [
+        pytest.param({"a": [], "b": ["a"]}, ["a", "b"], id="direct-copy"),
+        pytest.param({"o": [], "a": ["o"], "b": ["o"]}, ["a", "b"], id="uncited-origin"),
+        pytest.param({"c": [], "b": ["c"], "a": ["b"]}, ["a", "c"], id="uncited-middle-link"),
+        pytest.param({"a": ["b"], "b": ["a"]}, ["a", "b"], id="cycle"),
+    ],
+)
+def test_a_copy_adds_no_contradiction_to_the_ranking(derived: dict[str, list[str]], cited: list[str]) -> None:
+    sources = list(_registry(**derived).values())
+    evidence = [_against(source_id, "A") for source_id in cited]
+    for order in (evidence, evidence[::-1]):
+        assert inconsistency_counts(order, ["x", "y"], sources) == {"x": 1, "y": 0}
+        assert inconsistency_scores(order, ["x", "y"], sources) == {"x": 1.0, "y": 0.0}
+
+
+def test_a_copy_cannot_break_a_tie() -> None:
+    sources = list(_registry(a=[], b=["a"], c=[]).values())
+    for_x = Evidence(
+        "E-c", "s", "c", EvidenceType.CODE,
+        {"x": Consistency.CONSISTENT, "y": Consistency.INCONSISTENT}, "c", "A",
+    )
+    evidence = [_against("a", "A"), _against("b", "A"), for_x]
+    assert tied_at_top(evidence, ["x", "y"], sources) == ["x", "y"]
+
+
+def test_a_voice_weighs_as_much_as_its_most_reliable_item() -> None:
+    sources = list(_registry(a=[], b=["a"], c=[]).values())
+    evidence = [_against("a", "E"), _against("b", "A"), _against("c", "E")]
+    for order in permutations(evidence):
+        assert inconsistency_scores(list(order), ["x"], sources) == {"x": 1.2}
+        assert inconsistency_counts(list(order), ["x"], sources) == {"x": 2}
+
+
+def test_an_unregistered_name_and_its_publisher_stay_one_voice() -> None:
+    sources = [{"id": "s1", "publisher": "Dragos"}]
+    loose = Evidence("E1", "s", "dragos", EvidenceType.CODE, {"x": Consistency.INCONSISTENT})
+    assert inconsistency_counts([_against("s1"), loose], ["x"], sources) == {"x": 1}
+
+
+@given(
+    st.fixed_dictionaries({node: st.lists(st.sampled_from(NODES), max_size=2) for node in NODES}),
+    st.lists(st.tuples(st.sampled_from(NODES), st.sampled_from("ABCDE")), min_size=1, max_size=6),
+    st.randoms(use_true_random=False),
+)
+def test_the_ranking_ignores_the_order_of_the_evidence(
+    derived: dict[str, list[str]], items: list[tuple[str, str]], random: Random
+) -> None:
+    sources = list(_registry(**derived).values())
+    evidence = [
+        replace(_against(source_id, band), id=f"E{number}") for number, (source_id, band) in enumerate(items)
+    ]
+    shuffled = random.sample(evidence, len(evidence))
+    assert inconsistency_scores(evidence, ["x"], sources) == inconsistency_scores(shuffled, ["x"], sources)
+    assert inconsistency_counts(evidence, ["x"], sources) == inconsistency_counts(shuffled, ["x"], sources)

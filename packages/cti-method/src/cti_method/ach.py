@@ -17,12 +17,11 @@ type can bear on identity at all.
 
 from __future__ import annotations
 
-from collections import Counter
 from collections.abc import Sequence
 from typing import Any
 
 from cti_method.evidence import Consistency, Evidence
-from cti_method.sources import attribute, registry
+from cti_method.sources import SourceRef, attribute, registry, voice_weights
 
 
 def _labels(hypotheses: Sequence[str] | None) -> list[str]:
@@ -54,38 +53,30 @@ def inconsistency_counts(
 ) -> dict[str, int]:
     """Count, per hypothesis, how many independent voices contradict it.
 
-    The raw item count is not used: one source restated twice would otherwise look like
-    two contradictions. The weighted score is the ranking; this count is the visible
+    The raw item count is not used: one source restated or copied would otherwise look
+    like two contradictions. The weighted score is the ranking; this count is the visible
     second key and the display.
     """
-    labels = _labels(hypotheses)
-    matrix = consistency_matrix(evidence, labels)
     known = registry(list(sources) if sources is not None else None)
-    voices = {item.id: _voice_key(item, known) for item in evidence}
-    counts: Counter[str] = Counter()
-    for label in labels:
-        contradicting = {
-            voices.get(evidence_id, evidence_id)
-            for evidence_id, row in matrix.items()
-            if row[label] is Consistency.INCONSISTENT
-        }
-        counts[label] = len(contradicting)
-    return {label: counts[label] for label in labels}
+    return {
+        label: len(_contradicting_voices(evidence, label, known)) for label in _labels(hypotheses)
+    }
 
 
-def _voice_key(item: Evidence, known: dict[str, Any]) -> str:
-    """The voice one item represents, for ranking: a publisher, not a repeat.
+def _contradicting_voices(evidence: list[Evidence], label: str, known: dict[str, SourceRef]) -> list[float]:
+    """The weight of each independent voice that contradicts ``label``.
 
-    The registry is the same one the ceiling uses. Without it, the normalised source
-    string is the voice. Two items from one voice contribute at most their strongest
-    inconsistency, so restating a claim does not move the ranking.
+    Independence is the ceiling's: one publisher is one voice, and so are sources that lead
+    back to one origin. Without a registry, the normalised source string is the voice. A
+    voice contributes at most its strongest inconsistency, so neither restating a claim nor
+    copying it moves the ranking.
     """
-    key = attribute(item.source, item.source_id, known)
-    if key.registered:
-        entry = known.get(key.key)
-        publisher = (entry.publisher if entry else "").strip().lower()
-        return publisher or key.key
-    return key.key
+    weights: dict[str, float] = {}
+    for item in evidence:
+        if item.consistency.get(label) is Consistency.INCONSISTENT:
+            key = attribute(item.source, item.source_id, known).key
+            weights[key] = max(weights.get(key, 0.0), item.weight)
+    return voice_weights(weights, known)
 
 
 def inconsistency_scores(
@@ -97,10 +88,10 @@ def inconsistency_scores(
 ) -> dict[str, float]:
     """Weighted contradiction score per hypothesis, counting independent voices.
 
-    The sum is over voices, not items: if one source restates a contradiction, it counts
-    once (at its strongest weight). ``scope`` selects the evidence that can move an
-    identity ranking: ``identity`` is infrastructure/code/operator, ``context`` is the
-    rest. The default keeps the historical total for display.
+    The sum is over voices, not items: if one source restates a contradiction, or another
+    copies it, it counts once (at its strongest weight). ``scope`` selects the evidence that
+    can move an identity ranking: ``identity`` is infrastructure/code/operator, ``context``
+    is the rest. The default keeps the historical total for display.
     """
     if scope not in {"all", "identity", "context"}:
         raise ValueError(f"unknown scope {scope!r}; expected all, identity or context")
@@ -112,19 +103,8 @@ def inconsistency_scores(
         or (scope == "identity" and item.diagnostic)
         or (scope == "context" and not item.diagnostic)
     ]
-    matrix = consistency_matrix(selected, labels)
     known = registry(list(sources) if sources is not None else None)
-    voices = {item.id: _voice_key(item, known) for item in selected}
-    weights = {item.id: item.weight for item in selected}
-    scores: dict[str, float] = {label: 0.0 for label in labels}
-    for label in labels:
-        per_voice: dict[str, float] = {}
-        for evidence_id, row in matrix.items():
-            if row[label] is Consistency.INCONSISTENT:
-                voice = voices.get(evidence_id, evidence_id)
-                per_voice[voice] = max(per_voice.get(voice, 0.0), weights.get(evidence_id, 1.0))
-        scores[label] = sum(per_voice.values())
-    return {label: round(score, 4) for label, score in scores.items()}
+    return {label: round(sum(_contradicting_voices(selected, label, known)), 4) for label in labels}
 
 
 def addressed_hypotheses(

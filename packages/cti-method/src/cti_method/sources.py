@@ -96,6 +96,22 @@ def distinct_voices(voices: Sequence[str], origins: Sequence[set[str]]) -> list[
     return sorted(kept)
 
 
+def _lineage(ids: Sequence[str], sources: Mapping[str, SourceRef]) -> tuple[list[str], list[set[str]]]:
+    """The voice of each id and every voice it derives from, through uncited sources."""
+    parents = {source.id: source.derived_from for source in sources.values()}
+
+    def voice(source_id: str) -> str:
+        source = sources.get(source_id)
+        publisher = source.publisher.strip().lower() if source else ""
+        return publisher or source_id
+
+    origins = [
+        {voice(origin) for origin in derivation_chain(parents.get(source_id, ()), parents)}
+        for source_id in ids
+    ]
+    return [voice(source_id) for source_id in ids], origins
+
+
 def independent_ids(ids: list[str], sources: dict[str, SourceRef]) -> list[str]:
     """Keep one id per independent voice, following derivation through uncited sources.
 
@@ -104,18 +120,27 @@ def independent_ids(ids: list[str], sources: dict[str, SourceRef]) -> list[str]:
     truth. An id missing from the registry has no declared derivation, so it stands on its
     own unless a registered source derives from it.
     """
-    parents = {source.id: source.derived_from for source in sources.values()}
+    return [ids[i] for i in distinct_voices(*_lineage(ids, sources))]
 
-    def voice(source_id: str) -> str:
-        source = sources.get(source_id)
-        publisher = source.publisher.strip().lower() if source else ""
-        return f"publisher:{publisher}" if publisher else f"id:{source_id}"
 
-    origins = [
-        {voice(origin) for origin in derivation_chain(parents.get(source_id, ()), parents)}
-        for source_id in ids
-    ]
-    return [ids[i] for i in distinct_voices([voice(source_id) for source_id in ids], origins)]
+def voice_weights(weights: Mapping[str, float], sources: Mapping[str, SourceRef]) -> list[float]:
+    """One weight per independent voice, given the weight of each source.
+
+    A copy adds no voice, but it can carry its origin's claim with a stronger reliability
+    band: a voice weighs as much as its strongest source. Sources are taken in name order, so
+    the order of the evidence cannot change the result.
+    """
+    ids = sorted(weights)
+    voices, origins = _lineage(ids, sources)
+    kept = distinct_voices(voices, origins)
+    strongest = {i: weights[ids[i]] for i in kept}
+    for i in range(len(ids)):
+        if i not in strongest:
+            lineage = {voices[i]} | origins[i]
+            overlapping = [j for j in kept if not lineage.isdisjoint({voices[j]} | origins[j])]
+            nearest = max(overlapping, key=lambda j: strongest[j])
+            strongest[nearest] = max(strongest[nearest], weights[ids[i]])
+    return list(strongest.values())
 
 
 @dataclass(frozen=True)

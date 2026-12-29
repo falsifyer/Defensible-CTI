@@ -29,8 +29,8 @@ A declared confidence is a claim about the evidence, so the evidence caps it:
 Independence is **structural**, not typographic: a dossier registers its sources
 (`sources: [{id, publisher, derived_from, reliability}]`) and evidence points at them with
 `source_id`. Two reports from one publisher are one voice, and so are two sources whose
-`derived_from` chains lead back to one origin, even if the dossier never cites it. 
-Without a registry the engine compares source strings, and `high` is out of reach: only
+`derived_from` chains lead back to one origin, even if the dossier never cites it. The ceiling
+and the ranking use the same rule. Without a registry the engine compares source strings, and `high` is out of reach: only
 sources registered with a publisher can support it.
 
 The ceiling drops one step when the diagnostic evidence that **contradicts** the favoured

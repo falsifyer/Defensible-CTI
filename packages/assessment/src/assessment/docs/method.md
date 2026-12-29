@@ -52,8 +52,8 @@ A claim is a **question**, a body of **evidence**, competing **hypotheses** and 
   `operator` item consistent with it. Linguistic or structural consistency is reported as
   `consistent_but_unsupported`, and cannot make a hypothesis `favoured` for an identity
   question.
-- The ranking counts **independent voices**, not items: restating one source does not move
-  it. When the best score is shared, `tied` names the hypotheses and `favoured` is `null`;
+- The ranking counts **independent voices**, not items: restating or copying one source
+  does not move it. When the best score is shared, `tied` names the hypotheses and `favoured` is `null`;
   the ceiling is the most restrictive across them.
 - **Confidence** and **probability** are separate; a claim can be *very likely* at *low*
   confidence or *roughly even* at *high* confidence.

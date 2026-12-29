@@ -198,6 +198,26 @@ def test_cli_returns_two_for_a_structurally_invalid_claim(tmp_path: Path) -> Non
     assert main(["assess", str(path)]) == 2
 
 
+def test_mcp_weigh_evidence_counts_copies_once_with_a_registry() -> None:
+    pytest.importorskip("mcp")
+    from assessment import mcp_server
+
+    evidence = [
+        {
+            "id": f"E-{source_id}",
+            "statement": "x",
+            "source": source_id,
+            "source_id": source_id,
+            "type": "code",
+            "consistency": {"a": "I", "b": "C"},
+        }
+        for source_id in ("s1", "s2")
+    ]
+    sources = [{"id": "s1", "publisher": "A"}, {"id": "s2", "publisher": "B", "derived_from": ["s1"]}]
+    assert mcp_server.weigh_evidence(evidence, ["a", "b"])["inconsistencies"]["a"] == 2
+    assert mcp_server.weigh_evidence(evidence, ["a", "b"], sources)["inconsistencies"]["a"] == 1
+
+
 def test_mcp_tools() -> None:
     pytest.importorskip("mcp")
     from assessment import mcp_server

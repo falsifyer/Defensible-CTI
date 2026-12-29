@@ -9,6 +9,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **`high` needs two independent registered sources** (see `cti-method`). `ceiling_for` and
   the MCP tool `grade_ceiling` accept `sources`; without it their ceiling is at most
   `moderate`.
+- **`weigh_evidence` (MCP) accepts `sources`**, so copies of one origin count as one voice.
 
 ### Fixed
 

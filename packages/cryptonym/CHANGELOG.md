@@ -6,8 +6,8 @@
 
 - **The VOLTZITE dossier registers its sources** (1.1.0), with the origin each publication
   states and the unknown ones listed as questions. The tie and the `moderate` ceiling are
-  unchanged; contradictions of `same_actor` go from 4 voices to 2, because Dragos counts
-  once. The dossier now declares `schema_version`, which the published schema requires.
+  unchanged; contradictions of `same_actor` go from 4 voices to 1, because Dragos counts
+  once and MITRE derives from it. The dossier now declares `schema_version`, which the published schema requires.
   E1 and E4 are reworded to match the cited pages. The
   declared judgement follows the published article: roughly even chance, `low` confidence.
 
