@@ -8,10 +8,10 @@ from datetime import datetime
 from pathlib import Path
 
 from score import parse, read
-from timelines_v2 import corpus, prompts
-
+from timelines_v2 import RULE, corpus, prompts
 
 # Versioned input, split and answer-key snapshots. Changing these requires a new report.
+RULE_SHA256 = "c90f3aefa9b3d1f4354ebfba114c221bf3188be1c7bcf87cae4e120d666237ce"
 SNAPSHOTS = {
     "all": "4c5fc5b0ba58e93ce45ffa374d0558182aa76e1f62eb8785d31194355aea26b2",
     "reserved": "f1cd97728c66ff61154c86866463b3ad6762a6783e975764ab208503ced9d3ca",
@@ -112,6 +112,7 @@ def report(cases):
     encoded = json.dumps(cases, sort_keys=True, separators=(",", ":")).encode()
     return {
         "sha256": hashlib.sha256(encoded).hexdigest(),
+        "rule_sha256": hashlib.sha256(RULE.encode()).hexdigest(),
         "labels": dict(Counter(c["expected"]["decision"] for c in cases.values())),
         "controls": controls(cases),
     }
@@ -133,7 +134,7 @@ def main():
     else:
         output = report(cases)
         if args.check:
-            if output["sha256"] != SNAPSHOTS[args.split]:
+            if output["sha256"] != SNAPSHOTS[args.split] or output["rule_sha256"] != RULE_SHA256:
                 raise SystemExit("V2 benchmark input or answer key changed")
             old = read(Path(__file__).parent / "replication" / "cases.json")
             hits = sum(parse(pilot_shortcut(c["records"])) == c["expected"] for c in old.values())
