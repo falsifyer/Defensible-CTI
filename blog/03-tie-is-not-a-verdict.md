@@ -67,7 +67,7 @@ addressed > supported > identity inconsistency > context inconsistency > voices
 
 Una contradicción lingüística ya no puede pesar más que una de infraestructura. El veredicto
 incluye `ranking_basis` para que el lector vea con qué se decidió. En el dossier VOLTZITE,
-`same_actor` muestra 0.5 de contradicción de identidad y 1.5 de contexto: exactamente el
+`same_actor` muestra 0.5 de contradicción de identidad y 1.0 de contexto: exactamente el
 problema que el ranking anterior ocultaba.
 
 ## Qué no demuestra
