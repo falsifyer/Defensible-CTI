@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "id": "voltzite-vs-volt-typhoon",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "question": "Is VOLTZITE the same actor as Volt Typhoon?",
   "tlp": "TLP:CLEAR",
   "subjects": [
@@ -139,8 +139,8 @@
     }
   ],
   "judgement": {
-    "confidence": "moderate",
-    "probability": "unlikely",
+    "confidence": "low",
+    "probability": "roughly_even_chance",
     "probability_of": "same_actor"
   },
   "review_trigger": "A vendor or government statement that asserts or denies identity; a new joint advisory",
@@ -163,6 +163,11 @@
       "version": "1.0.2",
       "date": "2026-12-29",
       "change": "E1 and E4 reworded to match the cited pages. No consistency value, weight or judgement changed."
+    },
+    {
+      "version": "1.1.0",
+      "date": "2026-12-29",
+      "change": "Judgement of same_actor aligned with version 2.1 of the published article: from unlikely at moderate confidence to roughly even at low confidence. No evidence, consistency value or weight changed."
     }
   ]
 }

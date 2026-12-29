@@ -14,8 +14,13 @@ matrix is illustrative of the method, not a live intelligence product.
 ## Result
 
 The engine makes no single call: `distinct_but_overlapping` and `brokered_shared_access`
-are tied, and the ceiling is `moderate`, which is what the dossier declares. `same_actor`
-is behind both, because independent voices contradict it and no diagnostic item supports it.
+are tied, and the ceiling is `moderate`. `same_actor` is behind both,
+because independent voices contradict it and no diagnostic item supports it.
+
+The dossier declares `same_actor` as a roughly even chance at `low` confidence, below the
+ceiling. That is the author's judgement, aligned in 1.1.0 with version 2.1 of the published
+article; the engine checks only that the confidence does not exceed the ceiling. The article
+treats identity and access as two separate questions. This dossier still tests them together.
 
 ## Why it is a tie
 

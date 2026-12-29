@@ -16,7 +16,7 @@ def test_assess_prints_judgement(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["assess", str(DOSSIER)]) == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["hypotheses_favoured"][0] == "distinct_but_overlapping"
-    # Con las fuentes registradas, E1, E7 y E9 son una sola voz (Dragos); E4 es la otra (MITRE).
+    # With registered sources, E1, E7 and E9 are one voice (Dragos); E4 is the other (MITRE).
     assert payload["inconsistencies"]["same_actor"] == 2
     assert payload["tied"] == ["distinct_but_overlapping", "brokered_shared_access"]
     assert payload["ceiling"] == "moderate"
