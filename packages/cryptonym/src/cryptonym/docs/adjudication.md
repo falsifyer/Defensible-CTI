@@ -32,9 +32,9 @@ Cryptonym exists is that an alias list is weaker than an identity claim.
 
 ## Independence
 
-Two sources are not two voices if they are the same publisher or if one derives from the
-other. A source that declares `derived_from` a publisher present in the case, or a second
-document from the same publisher, counts **once**. Corroboration means independent
+Two sources are not two voices if they are the same publisher, if one derives from the
+other, or if both lead back to one origin. The whole `derived_from` chain is followed, and
+the shared origin does not have to be listed in the case: together they count **once**. Corroboration means independent
 corroboration.
 
 ## Admissibility

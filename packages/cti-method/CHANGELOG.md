@@ -6,6 +6,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Independence follows the whole derivation chain.** Two sources that copy an uncited
+  third, or a copy of a copy whose middle link is not cited, counted as two voices and
+  allowed `high`. `independent_ids` and `independent_sources` now treat any shared origin
+  as one voice. Sources that derive from each other count once; before, both were dropped.
 - **ACH counts voices, not items.** `inconsistency_scores` groups by publisher (or
   normalised source string), so restating one source cannot flip the ranking.
 - **Ties are surfaced, not broken by input order.** `tied_at_top` names the hypotheses the

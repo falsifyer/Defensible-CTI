@@ -16,8 +16,8 @@ The ceiling is deliberately conservative and stated in one place:
 
 Two things move it down:
 
-* **independence is structural** — a source that derives from another present is not a
-  second voice, and two reports from one publisher are one voice (``sources.py``);
+* **independence is structural** — two sources that lead back to one origin are one voice,
+  cited or not, and so are two reports from one publisher (``sources.py``);
 * **contradiction is not density** — if the diagnostic evidence that contradicts the
   favoured hypothesis outweighs the diagnostic evidence that supports it, the ceiling
   drops one step. Three strong items pointing the other way do not raise a grade.
