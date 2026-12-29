@@ -23,14 +23,15 @@ A declared confidence is a claim about the evidence, so the evidence caps it:
 - **low** — no diagnostic item discriminates between the hypotheses (shared tradecraft
   cannot carry a grade above low, however much of it there is);
 - **moderate** — at least one diagnostic item discriminates, all from one independent source;
-- **high** — at least one diagnostic item discriminates **and** two independent sources
-  contribute diagnostic evidence.
+- **high** — at least one diagnostic item discriminates **and** two independent
+  registered sources contribute diagnostic evidence.
 
 Independence is **structural**, not typographic: a dossier registers its sources
 (`sources: [{id, publisher, derived_from, reliability}]`) and evidence points at them with
 `source_id`. Two reports from one publisher are one voice, and so are two sources whose
-`derived_from` chains lead back to one origin, even if the dossier never cites it. Without a registry the engine falls back to the
-source string and says so in the reasons.
+`derived_from` chains lead back to one origin, even if the dossier never cites it. 
+Without a registry the engine compares source strings, and `high` is out of reach: only
+sources registered with a publisher can support it.
 
 The ceiling drops one step when the diagnostic evidence that **contradicts** the favoured
 hypothesis outweighs the diagnostic evidence that supports it: density is not direction.

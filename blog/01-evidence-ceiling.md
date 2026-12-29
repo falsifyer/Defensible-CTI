@@ -23,7 +23,7 @@ En el motor hay tres niveles:
 |---|---|
 | `low` | nada diagnóstico discrimina: tradecraft compartido, lenguaje de proveedor, solapamiento estructural |
 | `moderate` | al menos un ítem diagnóstico discrimina, todo desde una fuente |
-| `high` | al menos un ítem diagnóstico discrimina **y** dos fuentes independientes aportan diagnósticos |
+| `high` | al menos un ítem diagnóstico discrimina **y** dos fuentes independientes y registradas aportan diagnósticos |
 
 “Diagnóstico” no es “lo que suena a evidencia”. En una pregunta de identidad, solo
 `infrastructure`, `code` y `operator` pueden sostener una llamada. `tactics`, `linguistic`,

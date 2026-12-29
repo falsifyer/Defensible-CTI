@@ -4,6 +4,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Changed
+
+- **`high` needs two independent registered sources** (see `cti-method`). `ceiling_for` and
+  the MCP tool `grade_ceiling` accept `sources`; without it their ceiling is at most
+  `moderate`.
+
 ### Fixed
 
 - **`--strict` accepts the verdict the tool emits**: the verdict now carries

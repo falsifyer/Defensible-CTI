@@ -62,9 +62,15 @@ def assess_document(document: dict[str, Any]) -> dict[str, Any]:
 
 
 @server.tool()
-def grade_ceiling(evidence: list[dict[str, Any]]) -> dict[str, Any]:
-    """The strongest confidence this evidence can support, and why."""
-    return ceiling_for(evidence)
+def grade_ceiling(
+    evidence: list[dict[str, Any]], sources: list[dict[str, Any]] | None = None
+) -> dict[str, Any]:
+    """The strongest confidence this evidence can support, and why.
+
+    ``high`` needs two independent sources registered in ``sources`` (``id``, ``publisher``,
+    ``derived_from``) and referenced by each item's ``source_id``.
+    """
+    return ceiling_for(evidence, sources=sources)
 
 
 @server.tool()

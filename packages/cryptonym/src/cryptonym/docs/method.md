@@ -42,13 +42,13 @@ A dossier declares a confidence, but the evidence sets a **ceiling** on it:
 |---|---|
 | `low` | no diagnostic item discriminates; shared tradecraft and non-diagnostic overlap cannot carry more |
 | `moderate` | at least one diagnostic item discriminates, all from one source |
-| `high` | at least one diagnostic item discriminates **and** two independent sources contribute diagnostics |
+| `high` | at least one diagnostic item discriminates **and** two independent registered sources contribute diagnostics |
 
 A grade below the ceiling is allowed (an analyst may be more cautious). A grade above it is
 `grade-exceeds-evidence` and `cryptonym assess` exits 1. A dossier with no declared grade is
-`no-grade`, also high: there is no silent default to `low`. Independence is by source
-string, normalised — coarse, checkable, and it fails closed — so a dossier that needs finer
-independence should model its sources as sources.
+`no-grade`, also high: there is no silent default to `low`. Only sources
+registered with a publisher in the dossier's `sources` can support `high`. Without a
+registry, sources are compared as normalised text and the ceiling is at most `moderate`.
 
 This is also what the evaluation harness calibrates: the **derived** ceiling, not the
 declared prose. The current golden-pair corpus declares more than its evidence supports in

@@ -41,7 +41,7 @@ Cryptonym is a *method made executable*, not another CTI platform. The stack
 - **ACH, mechanised.** Evidence is tested against all competing hypotheses at once; the
   favoured hypothesis is the one with the *least inconsistent* evidence, not the loudest.
 - **The evidence caps the grade.** `high` needs a diagnostic discriminating item **and** two
-  independent sources; shared tradecraft alone cannot exceed `low`. Independence is
+  independent registered sources; shared tradecraft alone cannot exceed `low`. Independence is
   structural: the dossier registers its sources (`id`, `publisher`, `derived_from`,
   `reliability`), so two reports from one vendor are one voice and a derived source does not
   count twice. Evidence that contradicts the favoured hypothesis lowers the ceiling, and
