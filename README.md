@@ -22,6 +22,30 @@ The withdrawal is exactly on time. Only record K remains eligible. The decision 
 [Inspect the Orchid case](packages/cryptonym/evaluation/ai/replication/cases.json) · [Compare the saved answers](packages/cryptonym/evaluation/ai/replication/responses.json)
 </details>
 
+### Where did the evidence go?
+
+In the Flint case, a receipt must fall between 07:00 and 07:10. One dataset puts it between 07:02 and 07:06. A second interval extends to 07:15. Under the pilot rules the first observation counts and the second is inconclusive. The analyst should **abstain and cite B**. An empty list loses the only usable observation.
+
+The [offline audit](packages/cryptonym/evaluation/ai/audit.py) checks each answer twice. Did the decision match the key? Did the set of cited IDs match, regardless of the decision?
+
+| Saved configuration | Both | Decision only | Citations only | Neither | Empty lists |
+|---|---:|---:|---:|---:|---:|
+| Always abstain, cite nothing | 0 | 12 | 0 | 4 | 16 |
+| gpt-6-luna | 1 | 12 | 0 | 3 | 15 |
+| gpt-6.2-sol | 15 | 0 | 0 | 1 | 0 |
+| gpt-6.3-astra | 16 | 0 | 0 | 0 | 0 |
+
+The first four counts partition 16 cases. The last column overlaps them. In this sample all 12 decision-only hits for gpt-6-luna were abstentions with empty citations. The same 12 decisions could be made without opening a single record.
+
+Run the second command to inspect missing, extra and unknown IDs per case. An unknown ID is also an extra ID. The audit measures agreement with the pilot key and cannot establish why a model chose an answer.
+
+```sh
+python3 packages/cryptonym/evaluation/ai/audit.py
+python3 packages/cryptonym/evaluation/ai/audit.py --json
+```
+
+[Check the records](packages/cryptonym/evaluation/ai/replication/cases.json) · [Read the exact rule](packages/cryptonym/evaluation/ai/replication/instruction.txt) · [Reproduce the checks](packages/cryptonym/tests/test_evidence_audit.py)
+
 ### What the pilot tells us
 
 The study uses four synthetic dossiers with four variants each and a single run per configuration and variant. A strategy of always abstaining and citing nothing would get 12 decisions right and zero evidence sets right. The scoring key lacks independent human review. These results describe this sample only.
