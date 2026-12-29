@@ -198,9 +198,10 @@ def test_assess_combines_ach_grading_and_adjudication() -> None:
         "question": "Did actor X compromise host Y?",
         "hypotheses": ["compromise", "benign"],
         "evidence": [
-            _evidence("E1", "telemetry A", "code", "C", "I"),
-            _evidence("E2", "telemetry B", "infrastructure", "C", "I"),
+            {**_evidence("E1", "telemetry A", "code", "C", "I"), "source_id": "a"},
+            {**_evidence("E2", "telemetry B", "infrastructure", "C", "I"), "source_id": "b"},
         ],
+        "sources": [{"id": "a", "publisher": "A"}, {"id": "b", "publisher": "B"}],
         "judgement": {"confidence": "high", "probability": "very_likely"},
         "adjudication": {
             "truth": "distinct",

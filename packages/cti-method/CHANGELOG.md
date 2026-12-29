@@ -4,8 +4,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Changed
+
+- **`high` needs two independent registered sources.** Unregistered sources are compared as
+  text, so "Dragos 2025" and "Dragos 2026" passed as two voices. The ceiling for them is now
+  `moderate`, and so it is for registry entries with no `publisher`. The profile adds
+  `independent_registered_sources`; in `policy()`, `two_independent_sources` is now
+  `two_independent_registered_sources`.
+
 ### Fixed
 
+- **Independence follows the whole derivation chain.** Two sources that copy an uncited
+  third, or a copy of a copy whose middle link is not cited, counted as two voices and
+  allowed `high`. `independent_ids` and `independent_sources` now treat any shared origin
+  as one voice. Sources that derive from each other count once; before, both were dropped.
 - **ACH counts voices, not items.** `inconsistency_scores` groups by publisher (or
   normalised source string), so restating one source cannot flip the ranking.
 - **Ties are surfaced, not broken by input order.** `tied_at_top` names the hypotheses the
