@@ -10,6 +10,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `shareable: true`. The text rule still applies to files that are not JSON.
 - **Unmarked content SDOs are refused**: `infrastructure`, `note`, `attack-pattern` and
   `relationship` no longer slip through the old whitelist.
+- **Unmarked cyber-observables are refused**: a `user-account` or `email-addr` with no
+  `object_marking_refs` used to pass with no finding. Bundles from other producers that mark
+  only their SDOs are now blocked until the observables are marked.
 - **Unmarked text is refused too**: `tlp-missing` is now a high finding, not a medium warning;
   silence is not `TLP:CLEAR`.
 

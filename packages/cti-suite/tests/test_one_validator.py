@@ -30,6 +30,10 @@ def _mutations(bundle: dict) -> dict[str, dict]:
     next(o for o in unmarked["objects"] if o["type"] == "indicator").pop("object_marking_refs")
     variants["unmarked"] = unmarked
 
+    unmarked_sco = copy.deepcopy(bundle)
+    next(o for o in unmarked_sco["objects"] if o["type"] == "domain-name").pop("object_marking_refs")
+    variants["unmarked-observable"] = unmarked_sco
+
     dangling = copy.deepcopy(bundle)
     report = next(o for o in dangling["objects"] if o["type"] == "report")
     report["object_refs"].append("indicator--00000000-0000-4000-8000-000000000000")
@@ -50,7 +54,10 @@ def _mutations(bundle: dict) -> dict[str, dict]:
     return variants
 
 
-@pytest.mark.parametrize("name", ["valid", "unmarked", "dangling", "duplicate", "bad-version", "no-pattern"])
+@pytest.mark.parametrize(
+    "name",
+    ["valid", "unmarked", "unmarked-observable", "dangling", "duplicate", "bad-version", "no-pattern"],
+)
 def test_the_factory_and_the_gate_report_the_same_findings(name: str) -> None:
     bundle = _mutations(build(PRODUCT))[name]
     factory = validate(bundle)["findings"]

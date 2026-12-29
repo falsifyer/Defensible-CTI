@@ -68,13 +68,12 @@ Four rules, and the tool enforces all four:
    intelligence, it is a rumour.
 2. **No `created`, no bundle.** Identifiers come from content; a clock-derived timestamp
    would produce the same id with different content on every build. Rebuilds are identical.
-3. **No marking, no sharing.** Every SDO carries `object_marking_refs`, and the marking is
+3. **No marking, no sharing.** Every SDO and every observable carries `object_marking_refs`, and the marking is
    one of the **official TLP 2.0** objects (OASIS common objects): `CLEAR`, `GREEN`, `AMBER`,
    `AMBER+STRICT`, `RED`. `TLP:WHITE` is TLP 1.0 and is refused, not silently renamed.
-4. **Observables are immutable.** In STIX 2.1 a cyber-observable carries no `created`,
-   `modified`, `created_by_ref` or marking of its own — adding them makes the bundle invalid
-   for `stix2.parse`. This was found by validating with the real library, not by reading the
-   spec.
+4. **Observables are not versioned.** In STIX 2.1 a cyber-observable carries no `created`,
+   `modified` or `created_by_ref` — adding them makes the bundle invalid for `stix2.parse`.
+   It does carry `object_marking_refs`, so it is marked like everything else.
 
 **The gate bites.** The worked example ships as `TLP:AMBER`. With `TLP:CLEAR` the bundle
 builds and passes its own validation; `sharegate` then reports whether the content looks

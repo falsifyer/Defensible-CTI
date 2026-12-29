@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Observables carry the product's marking** in `object_marking_refs`. They were built
+  unmarked, and the shared validator now refuses an unmarked observable.
 - **`tlp` is required.** A product with no marking is refused instead of being built as
   `TLP:CLEAR`; a missing marking is not a public product.
 - **`--external` uses vendored OASIS STIX 2.1 schemas.** It is offline and deterministic;

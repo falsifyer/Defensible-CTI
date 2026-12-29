@@ -44,12 +44,12 @@ def _timestamp(value: str) -> str:
     return text
 
 
-def _sco(observable: dict[str, Any]) -> dict[str, Any]:
-    """A STIX 2.1 cyber-observable: immutable, with no `created`, `modified` or marking.
+def _sco(observable: dict[str, Any], marking_id: str) -> dict[str, Any]:
+    """A STIX 2.1 cyber-observable: marked, with no `created`, `modified` or `created_by_ref`.
 
-    SCOs stopped carrying those properties in 2.1; the marking goes on the SDOs (the report
-    and the indicators) that reference them. Emitting them made the bundle invalid for
-    `stix2.parse`, which is how it was found.
+    SCOs do not carry those three in 2.1, and emitting them makes the bundle invalid for
+    `stix2.parse`. They do carry `object_marking_refs`: without it, an observable that is
+    split from its report no longer says how far it may travel.
     """
     object_type = observable.get("type")
     if object_type not in SCO_TYPES:
@@ -60,6 +60,7 @@ def _sco(observable: dict[str, Any]) -> dict[str, Any]:
         raise ValueError(f"observable {object_type} needs {field!r}")
     key = json.dumps(value, sort_keys=True) if isinstance(value, dict) else str(value)
     item = {"type": object_type, "spec_version": "2.1", "id": _id(object_type, key)}
+    item["object_marking_refs"] = [marking_id]
     item[field] = value
     return item
 
@@ -123,7 +124,7 @@ def build(
 
     references: list[str] = []
     for observable in product.get("observables") or []:
-        sco = _sco(observable)
+        sco = _sco(observable, marking["id"])
         objects.append(sco)
         references.append(sco["id"])
 

@@ -43,6 +43,9 @@ text.
 `shareable` is false only on a **high**-severity finding; lower findings are surfaced but
 do not block.
 
+Every object needs its own marking, cyber-observables included; only `marking-definition` and
+`extension-definition` are exempt.
+
 ## What it does not do
 
 - It does not validate every normative STIX constraint (use `stix2`).
