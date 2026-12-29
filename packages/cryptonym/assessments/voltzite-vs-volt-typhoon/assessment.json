@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "id": "voltzite-vs-volt-typhoon",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "question": "Is VOLTZITE the same actor as Volt Typhoon?",
   "tlp": "TLP:CLEAR",
   "subjects": [
@@ -59,7 +59,7 @@
   "evidence": [
     {
       "id": "E1",
-      "statement": "Dragos describes VOLTZITE as sharing 'extensive technical overlaps' rather than declaring it identical",
+      "statement": "Dragos describes VOLTZITE as sharing 'technical overlaps' with Volt Typhoon rather than declaring it identical",
       "source": "Dragos OT/ICS 2026",
       "source_id": "dragos-yir-2026",
       "type": "linguistic",
@@ -83,7 +83,7 @@
     },
     {
       "id": "E4",
-      "statement": "MITRE records the tracking names as Associated Groups, explicitly weaker than 'same actor'",
+      "statement": "MITRE records the tracking names as Associated Groups, without stating what the association means",
       "source": "MITRE ATT&CK G1017",
       "source_id": "mitre-g1017",
       "type": "structural",
@@ -158,6 +158,11 @@
       "version": "1.0.1",
       "date": "2026-12-29",
       "change": "Sources registered with their stated origin; unknown origins listed as gaps. No statement, consistency value, weight or judgement changed."
+    },
+    {
+      "version": "1.0.2",
+      "date": "2026-12-29",
+      "change": "E1 and E4 reworded to match the cited pages. No consistency value, weight or judgement changed."
     }
   ]
 }

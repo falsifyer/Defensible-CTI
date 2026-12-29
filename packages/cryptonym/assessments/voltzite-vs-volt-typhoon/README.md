@@ -69,11 +69,10 @@ Origins the publications do not state:
 2. Where did Unit 42 take it from: AA24-038A or its own tracking?
 3. What does the overlap that Dragos reports between VOLTZITE and Volt Typhoon rest on?
 
-Statements that did not match the pages checked. They are left as published, for the author
-to review:
+Version 1.0.2 reworded two statements that did not match the pages checked: **E1** now quotes
+"technical overlaps", and **E4** no longer says that MITRE marks associated groups as
+weaker than "same actor", because the G1017 page has no such caveat. Their matrix values
+are unchanged, which leaves one for the author to review:
 
-1. **E1** quotes "extensive technical overlaps". The Dragos release says "technical
-   overlaps", and the longer phrase was not found in the pages checked.
-2. **E4** says MITRE marks associated groups as explicitly weaker than "same actor". The
-   G1017 page has no such caveat, and describes Volt Typhoon as also tracked as VOLTZITE.
-   That wording also bears on **E9**.
+- **E4** is still marked inconsistent with `same_actor`, although the G1017 page describes
+  Volt Typhoon as also tracked as VOLTZITE. That wording also bears on **E9**.

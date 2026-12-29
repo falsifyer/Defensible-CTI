@@ -4,10 +4,11 @@
 
 ### Changed
 
-- **The VOLTZITE dossier registers its sources** (1.0.1), with the origin each publication
+- **The VOLTZITE dossier registers its sources** (1.0.2), with the origin each publication
   states and the unknown ones listed as questions. The tie and the `moderate` ceiling are
   unchanged; contradictions of `same_actor` go from 4 voices to 2, because Dragos counts
   once. The dossier now declares `schema_version`, which the published schema requires.
+  E1 and E4 are reworded to match the cited pages.
 
 ### Fixed
 
