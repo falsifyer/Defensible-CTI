@@ -55,7 +55,7 @@ pir-mcp
 ```
 
 Tools: `validate_register`, `list_requirements`, `requirement_ids`, `register_contract`.
-The first step of the cycle is reachable by an agent like the other six.
+The first step of the cycle is reachable by an agent like the rest.
 
 ## Method
 

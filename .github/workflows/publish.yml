@@ -47,7 +47,7 @@ jobs:
             uv run python -m cti_suite.release --tag "$RELEASE_TAG" --check --github-output
           fi
 
-      - name: Construir
+      - name: Build
         run: uv build --package "${{ steps.pkg.outputs.package }}" --out-dir dist
 
       - name: Check that the wheel installs and starts

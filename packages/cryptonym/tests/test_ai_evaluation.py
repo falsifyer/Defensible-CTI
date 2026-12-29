@@ -1,4 +1,4 @@
-"""Pruebas del evaluador con fallos deliberados y controles de posición."""
+"""Test the scorer with deliberate failures and position controls."""
 
 import json
 import runpy

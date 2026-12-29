@@ -55,7 +55,9 @@ python3 "$D/replicate.py" my-responses.json
 
 Use one prompt value per fresh session. Keep keys outside the conversation.
 Store verbatim response strings by model and case ID. Missing answers count as
-invalid and incorrect. Citation order is ignored. Extra IDs fail input validation.
+invalid and incorrect. Citation order is ignored. A case ID that is not in
+`cases.json` stops the run with an error. An extra citation does not: the answer
+stays valid, but its evidence is not exact.
 
 ## Scope
 

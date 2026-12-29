@@ -93,20 +93,25 @@ gate mean something. `make demo` runs the whole chain in one command.
 | `sharegate check` | `packages/sharegate` | a bundle that claims to travel further than it may |
 | `ctisuite report` | `packages/cti-suite` | — it renders the cycle as one artifact |
 
-Two packages are infrastructure, not commands: **`cti-method`** owns the shared core (the
+The first six commands are the **six tools**, one per step of the cycle. The other two
+packages are infrastructure: **`cti-method`** has no command and owns the shared core (the
 grade ceiling, ACH, the adjudication filter, the single STIX validator, the exit-code
-contract, the trace), and **`cti-suite`** owns the readable product and one MCP facade.
+contract, the trace), and **`cti-suite`** owns the seventh command, `ctisuite`, with the
+readable product and one MCP facade. That makes eight packages and seven commands.
 
 ## What it is
 
-A **workspace** (uv) with eight installable packages that also run as one chain:
+A **workspace** (uv) with eight installable packages. Seven of them run as one chain, on top
+of the shared core in `cti-method`:
 
 ```
 requirement → judgement → ledger → hunt plan → STIX product → gate → product
       pir     cryptonym   assessment   huntplan    stixforge   sharegate   cti-suite
 ```
 
-`make demo` runs the seven steps on fictional data (NIGHTJAR and SALTWIND do not exist).
+`make demo` runs that chain on fictional data (NIGHTJAR and SALTWIND do not exist). It prints
+eight steps, not seven, because `assessment` runs twice: once to grade the claim and once to
+verify the ledger.
 **Every step after the first reads the file the previous step wrote** and verifies the
 identifier it cites against it: a mismatch is a high finding, not a typo. The identifiers
 travel into the STIX `report` as `external_references`, so a consumer can walk back from the
@@ -151,11 +156,12 @@ judgement against its published schema.
 
 ## Method
 
-Six conventions run through the suite, and each one is enforced somewhere you can point at:
+Eight conventions run through the suite, and each one is enforced somewhere you can point at:
 
 1. **Exit codes are the contract.** `0` clean, `1` a high finding, `2` it could not check.
    *Not checked is not clean*: an unreadable file is `2`, never `1`. One implementation in
-   `cti_method.contract`, and one test that runs all six entry points against a missing file.
+   `cti_method.contract`, and one test that runs the entry points of all six tools against a
+   missing file.
 2. **The tool refuses; it does not warn.** A requirement with no decision, a plan with no
    closure, a bundle with no marking or a declared grade above the ceiling fail the run.
 3. **The evidence caps the grade.** `high` needs at least one diagnostic item that
@@ -179,8 +185,9 @@ Six conventions run through the suite, and each one is enforced somewhere you ca
 ## One MCP surface
 
 `ctisuite-mcp` is the supported server: prefixed tools for the six steps plus
-`suite_report`. Each package also ships its own `*-mcp` server as a **development**
-surface for working on that step in isolation; do not register all seven with one client.
+`suite_report`. Five of the six tools (all but `stixforge`) also ship their own `*-mcp`
+server as a **development** surface for working on that step in isolation; do not register
+those five alongside the facade in one client.
 
 ## Licence
 

@@ -41,9 +41,11 @@ breaking change to an input format bumps `schema_version` in `schemas/` in the s
 
 ## Language
 
-Code, comments, docstrings and the internal notes are in Spanish; everything published —
-README, `docs/`, CHANGELOG, release notes, issue and pull request text — is in English.
-Identifiers, file names and CLI output are English.
+Code, comments, docstrings, identifiers, file names, workflow step names and CLI output are
+in English, and so is everything published: README, `docs/`, CHANGELOG, release notes, issue
+and pull request text. The drafts in `blog/` and the internal notes are in Spanish. The Spanish
+prompt text in `packages/cryptonym/evaluation/ai/` is part of the saved experiments: do not
+translate it.
 
 ## Commit messages
 

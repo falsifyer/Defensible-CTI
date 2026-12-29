@@ -60,11 +60,11 @@ jobs:
           enable-cache: true
       - run: uv sync --all-packages --all-extras
       # Without this the evaluation is decorative: it never runs and rots.
-      - name: Corpus por split
+      - name: Corpus by split
         run: uv run python packages/cryptonym/evaluation/run_evaluation.py --corpus --check
-      - name: Corpus adjudicado, estricto
+      - name: Adjudicated corpus, strict
         run: uv run python packages/cryptonym/evaluation/run_evaluation.py --adjudicated --check --strict
-      - name: El dossier publicado se reproduce
+      - name: The published dossier reproduces
         run: uv run python packages/cryptonym/evaluation/run_evaluation.py --dossier packages/cryptonym/assessments/voltzite-vs-volt-typhoon/assessment.json > /dev/null
 
   demo:
@@ -104,7 +104,7 @@ jobs:
               sys.exit(f"assessment hash mismatch: {refs['cti-suite:assessment']} != {digest}")
           print("trace ok:", refs)
           PY
-      - name: El ledger verifica
+      - name: The ledger verifies
         run: uv run assessment ledger demo/out/ledger.jsonl --verify --head-file demo/out/ledger.head
       - name: The readable product exists
         run: test -s demo/out/product.md
@@ -119,7 +119,7 @@ jobs:
           enable-cache: true
       - run: uv sync --all-packages --all-extras
       - run: uv build --all-packages --out-dir dist
-      - name: Los paquetes instalados funcionan (datos incluidos)
+      - name: The installed packages work (data included)
         run: |
           python -m venv /tmp/wheelcheck
           /tmp/wheelcheck/bin/pip install --quiet dist/*.whl mcp
@@ -165,10 +165,10 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: No credentials in the tree
         run: |
-          patron='(-----BEGIN [A-Z ]*PRIVATE KEY-----|sk-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|://[^/:@ ]+:[^/ @]+@)'
+          pattern='(-----BEGIN [A-Z ]*PRIVATE KEY-----|sk-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|://[^/:@ ]+:[^/ @]+@)'
           # The `dsh-secrets:allow` marker exempts a line, as in the harness hook: the test
           # fixtures keep credential-shaped samples on purpose.
-          if git ls-files -z | xargs -0 grep -nEI "$patron" | grep -v 'dsh-secrets:allow'; then
+          if git ls-files -z | xargs -0 grep -nEI "$pattern" | grep -v 'dsh-secrets:allow'; then
             echo "::error::credential in the versioned tree"
             exit 1
           fi

@@ -15,10 +15,11 @@ copy-paste of JSON.
 | `adjudicate_corpus(path, strict)` | Run the external-truth filter; report coverage and standards |
 | `reconcile_linkages(linkages, minimum)` | Cluster designations at a confidence threshold, exposing the weakest link |
 | `snapshot_verify(path)` | Re-check a source snapshot against its SHA-256 |
-| `snapshot_source(url, allow_private)` | Fetch and capture a source (network, SSRF-validated) |
+| `snapshot_source(url)` | Fetch and capture a source (network, SSRF-validated; private addresses are always refused) |
 | `documentation(section)` | Return a method document (method, adjudication, architecture, data-model) |
 
-Everything except `snapshot_source` is offline. Errors are returned as
+Everything except `snapshot_source` is offline. No tool argument permits a private address:
+that opt-out is the CLI flag `--allow-private`, for the operator. Errors are returned as
 `{"error": "..."}` rather than raised, so an agent can recover.
 
 ## Run it standalone

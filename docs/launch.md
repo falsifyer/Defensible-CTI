@@ -92,10 +92,10 @@ would change it, and whether it may leave.*
 
 - [x] No credentials, no absolute paths, no internal references (`git grep` audit).
 - [x] MIT, `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `CITATION.cff`.
-- [x] CI on 3.11/3.12/3.13, demo, evaluation, OASIS library parse, build + wheel smoke.
+- [x] CI configured for 3.11/3.12/3.13, demo, evaluation, OASIS library parse, build + wheel smoke.
 - [x] README scoped: mechanism tested, accuracy not claimed.
 - [ ] Repository public, description and topics set.
-- [x] First green CI run on `main` (`9cbc380`).
+- [x] First green CI run on `main` (`70206b7`, 2026-12-29).
 - [x] PyPI publication ruled out: this repository is a test bench, so `publish.yml` stays a manual tool and no name is reserved (2026-10-26).
 - [ ] One external user runs the gate; their bug list becomes the first issues.
 - [ ] Article: "A grade is a claim about evidence — enforcing a ceiling in code".

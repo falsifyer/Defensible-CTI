@@ -1,4 +1,4 @@
-"""Revisión estructural opcional con procedencia aportada por quien recopila los datos."""
+"""Optional structural review using provenance supplied by whoever collects the data."""
 
 from guard import review
 from score import parse

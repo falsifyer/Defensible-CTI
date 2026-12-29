@@ -1,13 +1,13 @@
 # cti-suite (package)
 
-**The cycle as one artifact, and one MCP server instead of six.**
+**The cycle as one artifact, and one MCP server instead of five.**
 
 The six tools stay separate and installable on their own. This package adds the two
 things that only work when the six are together:
 
 | Command | What it does |
 |---|---|
-| `ctisuite chain --dir demo` | runs the seven steps in code, each reading the previous output, and returns one exit code |
+| `ctisuite chain --dir demo` | runs the eight steps in code, each reading the previous output, and returns one exit code |
 | `ctisuite report` | renders requirement, judgement, evidence, hunt plan and marking as one markdown product, opening with a bottom line read from the judgement |
 | `ctisuite-mcp` | one MCP server with prefixed tools for the whole cycle |
 
@@ -35,14 +35,15 @@ missing link into exit code 1 instead of a paragraph.
 $ ctisuite chain --dir demo --out /tmp/out
 ```
 
-Eight steps, one exit code. The chain calls the six commands' real entry points, so it
+Eight steps, one exit code: the six tools, a second `assessment` step that verifies the
+ledger, and the report. The chain calls the commands' real entry points, so it
 cannot drift from what the CLIs do; `demo/run.sh` is a three-line wrapper around it.
 
 ## One MCP server
 
-The six packages each ship their own MCP server. Registering all six means six servers
-with three tools called `validate` and two called `assess`. `ctisuite-mcp` exposes them
-with prefixes instead:
+Five of the six tools ship their own MCP server; `stixforge` does not. Registering all five
+means five servers with similar tool names, such as `validate_register` and
+`validate_plan_document`. `ctisuite-mcp` covers all six tools with prefixes instead:
 
 `pir_validate_register`, `cryptonym_assess`, `assessment_assess`, `huntplan_validate`,
 `huntplan_detections`, `stixforge_build`, `stixforge_validate`, `sharegate_check`, and the
