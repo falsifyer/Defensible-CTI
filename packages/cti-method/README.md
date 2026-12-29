@@ -35,7 +35,12 @@ sources registered with a publisher can support it.
 
 The ceiling drops one step when the diagnostic evidence that **contradicts** the favoured
 hypothesis outweighs the diagnostic evidence that supports it: density is not direction.
-The findings of one source add up; a copy of another source adds nothing to either side.
+The direction test counts a given record id once per source and direction, using its strongest
+weight. Distinct findings from a primary source add up. Repeated publications with a declared
+shared origin compete for one voice. The engine cannot infer undeclared copying.
+All-neutral rows carry no weight. Only an explicit `source_id` pointing to a named publisher
+can raise the count of registered voices. The profile and ranking both maximize the number
+of voices with disjoint lineages.
 
 A grade below the ceiling is allowed (an analyst may be more cautious than the evidence).
 A grade above it is `grade-exceeds-evidence`, a high finding: the tool refuses. A claim

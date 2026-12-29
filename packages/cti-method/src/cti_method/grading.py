@@ -30,10 +30,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from cti_method.ach import voices_weight
+from cti_method.ach import consistent_with_everything, resolve_voices, voices_weight
 from cti_method.confidence import Confidence
 from cti_method.evidence import Consistency, Evidence
-from cti_method.sources import attribute, independent_ids, registry
+from cti_method.sources import attribute, registry, voice_score
 
 _RANK = {Confidence.LOW: 1, Confidence.MODERATE: 2, Confidence.HIGH: 3}
 _BY_RANK = {value: key for key, value in _RANK.items()}
@@ -86,7 +86,7 @@ def profile(
     Two modes, one rule for independence:
 
     * ``ach`` — what distinguishes the competing hypotheses: items whose type can bear on
-      identity and that are not consistent with every hypothesis;
+      identity and that are neither uniformly neutral nor uniformly consistent;
     * ``claim`` — what bears on a claim that has no alternatives: items marked ``direct``,
       whatever their evidence type. A documentary fact is not graded by whether it
       distinguishes actors.
@@ -99,23 +99,29 @@ def profile(
         represented = [item for item in evidence if item.diagnostic and item.is_discriminating()]
         non_diagnostic = [item for item in evidence if not item.diagnostic]
 
+    # Keep display names separate from the opaque ids used for the independence graph.
+    bound, graph = resolve_voices(represented, known)
     keys: list[str] = []
-    ids: list[str] = []
+    cited: set[str] = set()
+    named: set[str] = set()
     registered = False
-    for item in represented:
+    for item, node in zip(represented, bound, strict=True):
         key = attribute(item.source, item.source_id, known)
-        registered = registered or key.registered
-        if key.key and key.key not in keys:
+        if key.key and node not in cited:
+            cited.add(node)
             keys.append(key.key)
-            ids.append(item.source_id or key.key)
-    independent = independent_ids(keys, known) if registered else keys
-    # Without a publisher, a registry entry says no more than a source string.
-    named = [key for key in keys if key in known and known[key].publisher.strip()]
+        if key.registered:
+            registered = True
+            if known[item.source_id].publisher.strip():
+                named.add(item.source_id)
+
+    def count(nodes: set[str]) -> int:
+        return int(voice_score(dict.fromkeys(nodes, 1.0), graph))
 
     inconsistent = 0.0
     consistent = 0.0
-    if favoured:
-        weighed = [item for item in evidence if item.diagnostic and item.is_discriminating()]
+    if favoured and mode == "ach":
+        weighed = represented
         inconsistent = voices_weight(weighed, favoured, Consistency.INCONSISTENT, known, combine=sum)
         consistent = voices_weight(weighed, favoured, Consistency.CONSISTENT, known, combine=sum)
 
@@ -123,12 +129,12 @@ def profile(
         evidence=len(evidence),
         diagnostic_discriminating=tuple(item.id for item in represented) if mode == "ach" else (),
         non_diagnostic=tuple(item.id for item in non_diagnostic),
-        consistent_with_everything=tuple(item.id for item in evidence if not item.is_discriminating()),
-        independent_sources=len(independent),
+        consistent_with_everything=tuple(consistent_with_everything(evidence)),
+        independent_sources=count(cited),
         sources=tuple(keys),
-        source_ids=tuple(ids),
+        source_ids=tuple(keys),
         registered=registered,
-        registered_voices=len(independent_ids(named, known)),
+        registered_voices=count(named),
         inconsistent_weight=round(inconsistent, 4),
         consistent_weight=round(consistent, 4),
         mode=mode,
@@ -245,7 +251,7 @@ def policy() -> dict[str, Any]:
                 "requires": "at least two competing hypotheses",
                 "counts": (
                     "items whose type is infrastructure, code or operator and which are not "
-                    "consistent with every hypothesis"
+                    "uniformly consistent or uniformly neutral"
                 ),
                 "ceilings": {
                     "none": "low",
