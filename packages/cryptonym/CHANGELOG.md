@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- Offline timeline benchmark with 200 questions, five rule controls, a group split and
+  a scorer for saved answers. The earlier AI pilot remains unchanged.
+
 ### Changed
 
 - **The VOLTZITE dossier registers its sources** (1.1.0), with the origin each publication

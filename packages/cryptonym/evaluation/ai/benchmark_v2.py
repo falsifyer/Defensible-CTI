@@ -11,6 +11,14 @@ from score import parse, read
 from timelines_v2 import corpus, prompts
 
 
+# Versioned input, split and answer-key snapshots. Changing these requires a new report.
+SNAPSHOTS = {
+    "all": "4c5fc5b0ba58e93ce45ffa374d0558182aa76e1f62eb8785d31194355aea26b2",
+    "reserved": "f1cd97728c66ff61154c86866463b3ad6762a6783e975764ab208503ced9d3ca",
+    "development": "f91678963328a3bc5b02975dc32d53753bafb7a82a63f279ba357c3277823e7c"
+}
+
+
 def answer(decision, citations):
     return json.dumps({"decision": decision, "citations": sorted(citations)})
 
@@ -125,6 +133,8 @@ def main():
     else:
         output = report(cases)
         if args.check:
+            if output["sha256"] != SNAPSHOTS[args.split]:
+                raise SystemExit("V2 benchmark input or answer key changed")
             old = read(Path(__file__).parent / "replication" / "cases.json")
             hits = sum(parse(pilot_shortcut(c["records"])) == c["expected"] for c in old.values())
             counts = output["controls"]

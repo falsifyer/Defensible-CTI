@@ -11,7 +11,10 @@ SCRIPT = Path(__file__).parents[1] / "evaluation" / "ai" / "benchmark_v2.py"
 
 
 def run(*args):
-    return json.loads(subprocess.check_output([sys.executable, str(SCRIPT), *args], text=True))
+    # Only the current interpreter, the fixed local script and test arguments.
+    return json.loads(
+        subprocess.check_output([sys.executable, str(SCRIPT), *args], text=True)  # noqa: S603
+    )
 
 
 @pytest.mark.parametrize(
@@ -73,3 +76,29 @@ def test_submission_contract(tmp_path):
         path.write_text(raw)
         with pytest.raises(subprocess.CalledProcessError):
             run("--responses", path)
+
+
+def test_public_packet_replay_is_order_invariant_and_grades_only_explicit_origins(monkeypatch):
+    monkeypatch.syspath_prepend(str(SCRIPT.parent))
+    from benchmark_v2 import corpus, replay
+    from cti_method.evidence import Evidence, EvidenceType
+    from cti_method.grading import ceiling
+
+    for case in corpus().values():
+        packet = case["input"]
+        records = packet["records"]
+        reversed_packet = {**packet, "records": dict(reversed(records.items()))}
+        result = json.loads(replay(reversed_packet))
+        assert result == case["expected"]
+        # Exercise only the documentary question of independent observations.
+        # An origin is a dataset here. A conflict still requires analyst review.
+        items, sources = [], []
+        for ref in result["citations"]:
+            row = records[ref]
+            sources.append({"id": ref, "publisher": row["dataset"]})
+            items.append(Evidence(ref, row["observation"], row["dataset"], EvidenceType.OPEN_SOURCE,
+                                  source_id=ref, direct=True))
+        expected = ("low", "moderate", "high")[min(len(items), 2)]
+        assert ceiling(items, sources, mode="claim") == expected
+        assert ceiling(items + items, sources, mode="claim") == expected
+        assert ceiling(items, [], mode="claim") != "high"

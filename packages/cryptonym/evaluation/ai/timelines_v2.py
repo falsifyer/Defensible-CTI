@@ -2,10 +2,10 @@
 
 import hashlib
 import json
-from datetime import datetime, timedelta, timezone
-from itertools import permutations
+from datetime import UTC, datetime, timedelta, timezone
+from itertools import pairwise, permutations
 
-# Five independent fictional subjects per setting. Last two settings reserved for evaluation.
+# Five fictional subjects per setting. Last two settings reserved for evaluation.
 SETTINGS = (
     ("mail", "message delivered", "message quarantined"),
     ("identity", "login succeeded", "login rejected"),
@@ -35,7 +35,7 @@ def token(*parts):
 
 def clock(minutes, offset=0):
     local = timezone(timedelta(minutes=offset))
-    instant = datetime(2026, 1, 15, tzinfo=timezone.utc) + timedelta(minutes=minutes)
+    instant = datetime(2026, 1, 15, tzinfo=UTC) + timedelta(minutes=minutes)
     return instant.astimezone(local).isoformat(timespec="minutes")
 
 
@@ -47,7 +47,7 @@ def timeline(number):
     alternate = event[:-1] + ("0" if event[-1] != "0" else "1")
     # Each board has all three decisions and no consecutive identical decisions.
     pattern = ("AACXX", "AACCX", "ACCXX")[number % 3]
-    options = sorted({p for p in permutations(pattern) if all(a != b for a, b in zip(p, p[1:]))})
+    options = sorted({p for p in permutations(pattern) if all(a != b for a, b in pairwise(p))})
     states = options[int(family, 16) % len(options)]
     records = {}
     snapshots = []

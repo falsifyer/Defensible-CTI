@@ -17,9 +17,9 @@ what is **not** done, why, and what would close it.
 | Gap | State | What would close it |
 |---|---|---|
 | **External corpus** | the corpus is illustrative; `packages/cryptonym/evaluation/external/` has the protocol, schema and case template, but **no real cases** | two independent adjudicators accept the protocol, then cases with a frozen split and published denominator |
-| **Probability calibration at scale** | the Brier score is computed, but on 23 scored of 24 illustrative cases (`0.0775`; 1 abstains, 1 unsupported) and 2 admissible ones (`0.04`) | the external corpus above, with estimative claims |
+| **Probability calibration at scale** | the Brier score is computed, but on 21 probability forecasts among 23 calls from 24 illustrative cases (`0.0775`; one case both abstains and lacks diagnostic support) and 2 admissible ones (`0.04`) | the external corpus above, with estimative claims |
 | **Source independence** | structural (registry + `derived_from`), but still declared by the author | ingest the source graph from the CTI platform instead of the dossier |
-| **Contradiction rule** | one step down when contradiction outweighs support; weights are a hand-set table | calibrate the step and the weights against outcomes |
+| **Contradiction rule** | one step down when independent contradictions outweigh support, with each record counted once per source and direction. Weights are a hand-set table | calibrate the step and the weights against outcomes |
 | **ACH weights** | Admiralty band → weight is a fixed table | derive it from the evaluation once there is an external corpus |
 
 ## Engineering gaps
