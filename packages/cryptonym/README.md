@@ -153,7 +153,7 @@ from cti_method import Assessment, Confidence, Judgement, filter_adjudication
 
 ## Demo end-to-end
 
-The cycle runs from the repository root: `make demo` executes the seven steps over a
+The cycle runs from the repository root: `make demo` executes the eight steps over a
 fictional case (NIGHTJAR and SALTWIND do not exist) and each step consumes what the previous
 one produced. See the [suite README](https://github.com/Falsifyer/Defensible-CTI/blob/main/README.md#use).
 

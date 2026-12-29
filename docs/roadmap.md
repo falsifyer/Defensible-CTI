@@ -7,10 +7,11 @@ what is **not** done, why, and what would close it.
 
 | Gap | Why it is not done here | What closes it |
 |---|---|---|
-| ~~**PyPI publication**~~ | **Out of scope since 2026-10-26**: this repository is a test bench, and publishing eight names to PyPI would turn a bench into a product to maintain. `publish.yml` stays as a manual tool, exercised in `dry_run` mode; no name is reserved. | nothing: it is a decision, not a gap |
-| ~~**The release workflow has never run against a real tag**~~ | **Closed on 2026-10-26**: eight tags produced eight releases, each with wheel, sdist, CycloneDX SBOM and a sigstore bundle | — |
+| ~~**PyPI publication**~~ | **Out of scope since 2026-10-26**: this repository is a test bench, and publishing eight names to PyPI would turn a bench into a product to maintain. `publish.yml` stays as a manual tool with a `dry_run` mode; it has not run in this repository, and no name is reserved. | nothing: it is a decision, not a gap |
+| **CI has never run here** | as of 2026-12-29, every run on `main` failed before starting a job, because the GitHub account is locked over a billing issue | the account owner clears the lock, then CI passes on `main` |
+| **The release workflow has never run against a real tag** | as of 2026-12-29 this repository has no tags and no releases; `release.yml` is written to build a wheel, an sdist and a CycloneDX SBOM | the billing lock cleared, then one tag per package |
 | ~~**`Falsifyer/huntplan` stays public and obsolete**~~ | **Closed on 2026-10-27**: the banner points at `packages/huntplan` in this suite and the repository is archived (read-only). Nothing pushes to it. | — |
-| ~~**Artefact signing**~~ | **Closed on 2026-10-26**: every release carries `<file>.sigstore.json` for the wheel and the sdist, produced keyless through the runner's OIDC token | verify with `sigstore verify identity --bundle <file>.sigstore.json <file>` |
+| **Artefact signing** | `release.yml` is written to sign the wheel and the sdist keyless through the runner's OIDC token, but with no releases there is nothing signed yet | the first release; then verify with `sigstore verify identity --bundle <file>.sigstore.json <file>` |
 
 ## Method gaps
 
@@ -29,7 +30,7 @@ what is **not** done, why, and what would close it.
 | **Fuzzing** | property tests for the ceiling; no fuzzing of the JSON/STIX parsers | `atheris`/`hypothesis` campaigns over `validate_bundle` and `read_json` |
 | **Coverage floor** | 89% measured, not enforced | `--cov --cov-fail-under=85` once the CLI paths are covered |
 | **Multi-platform CI** | Linux only; `demo/run.sh` is POSIX shell | a Windows job for the Python paths (the shell wrapper is not used there) |
-| **Six development MCP servers** | kept for working on one step in isolation, documented as development surface | remove them if the facade is enough |
+| **Five development MCP servers** | kept for working on one step in isolation, documented as development surface | remove them if the facade is enough |
 | **`sharegate` policy engine** | applies TLP/STIX rules; no per-organisation policy | out of scope by design |
 
 ## Documentation gaps
