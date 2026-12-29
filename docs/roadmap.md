@@ -8,7 +8,6 @@ what is **not** done, why, and what would close it.
 | Gap | Why it is not done here | What closes it |
 |---|---|---|
 | ~~**PyPI publication**~~ | **Out of scope since 2026-10-26**: this repository is a test bench, and publishing eight names to PyPI would turn a bench into a product to maintain. `publish.yml` stays as a manual tool with a `dry_run` mode; it has not run in this repository, and no name is reserved. | nothing: it is a decision, not a gap |
-| **CI has not passed on `main` yet** | every run on `main` up to 2026-12-29 failed before starting a job, because of a billing lock on the GitHub account; the lock has since been cleared | a green run on `main` |
 | **The release workflow has never run against a real tag** | as of 2026-12-29 this repository has no tags and no releases; `release.yml` is written to build a wheel, an sdist and a CycloneDX SBOM | one tag per package |
 | ~~**`Falsifyer/huntplan` stays public and obsolete**~~ | **Closed on 2026-10-27**: the banner points at `packages/huntplan` in this suite and the repository is archived (read-only). Nothing pushes to it. | — |
 | **Artefact signing** | `release.yml` is written to sign the wheel and the sdist keyless through the runner's OIDC token, but with no releases there is nothing signed yet | the first release; then verify with `sigstore verify identity --bundle <file>.sigstore.json <file>` |
