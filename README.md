@@ -165,7 +165,7 @@ Eight conventions run through the suite, and each one is enforced somewhere you 
 2. **The tool refuses; it does not warn.** A requirement with no decision, a plan with no
    closure, a bundle with no marking or a declared grade above the ceiling fail the run.
 3. **The evidence caps the grade.** `high` needs at least one diagnostic item that
-   discriminates **and** two independent sources; shared tradecraft alone cannot exceed
+   discriminates **and** two independent registered sources; shared tradecraft alone cannot exceed
    `low`. Independence is structural: a dossier registers its sources and says which
    derived from which, so two reports from one publisher are one voice. Evidence that
    contradicts the favoured hypothesis lowers the ceiling. A claim that declares no grade is

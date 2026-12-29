@@ -5,12 +5,14 @@ evidence. Counting the `source` string was a proxy: two reports from one vendor 
 different titles, or one vendor quoting another, counted as two. This module models the
 sources themselves, so independence is structural and not typographic.
 
-`derived_from` is the same relation the external-truth filter already uses: a source that
-derives from another present is not a second voice.
+`derived_from` is the same relation the external-truth filter already uses, and it is
+followed to the end of the chain: two sources that lead back to one origin are one voice,
+whether or not the dossier cites that origin.
 """
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -47,33 +49,73 @@ def registry(source_items: list[Any] | None) -> dict[str, SourceRef]:
     return found
 
 
+def derivation_chain(start: Iterable[str], parents: Mapping[str, Iterable[str]]) -> set[str]:
+    """Everything reachable from ``start`` through ``parents``, ``start`` included.
+
+    Each node is visited once, so sources that point at each other do not loop.
+    """
+    found: set[str] = set()
+    pending = list(start)
+    while pending:
+        node = pending.pop()
+        if node not in found:
+            found.add(node)
+            pending.extend(parents.get(node, ()))
+    return found
+
+
+def distinct_voices(voices: Sequence[str], origins: Sequence[set[str]]) -> list[int]:
+    """Positions of the sources that share neither a voice nor an origin with one another.
+
+    ``voices[i]`` is who speaks in source ``i``; ``origins[i]`` is every voice it derives
+    from, directly or not. An original is kept before its copies, and a source that overlaps
+    few others before one that overlaps many: a roundup of two independent reports does not
+    merge them. That order also makes the count reach two whenever two of the originals are
+    disjoint, however the dossier lists them.
+    """
+    positions = range(len(voices))
+    lineages = [{voices[i]} | origins[i] for i in positions]
+    # Two sources that derive from each other are peers: neither is the other's copy.
+    copies = [
+        any(
+            voices[j] != voices[i] and voices[j] in origins[i] and voices[i] not in origins[j]
+            for j in positions
+        )
+        for i in positions
+    ]
+    overlaps = [
+        sum(copies[i] == copies[j] and not lineages[i].isdisjoint(lineages[j]) for j in positions)
+        for i in positions
+    ]
+    heard: set[str] = set()
+    kept: list[int] = []
+    for i in sorted(positions, key=lambda i: (copies[i], overlaps[i], i)):
+        if heard.isdisjoint(lineages[i]):
+            heard |= lineages[i]
+            kept.append(i)
+    return sorted(kept)
+
+
 def independent_ids(ids: list[str], sources: dict[str, SourceRef]) -> list[str]:
-    """Keep one voice per source, dropping any source derived from another that is present.
+    """Keep one id per independent voice, following derivation through uncited sources.
 
     Mirrors :func:`cti_method.adjudication.independent_sources`, one level down: here the
     question is how many independent voices contributed evidence, not how many asserted a
-    truth.
+    truth. An id missing from the registry has no declared derivation, so it stands on its
+    own unless a registered source derives from it.
     """
-    present = set(ids)
-    kept: list[str] = []
-    seen_publishers: set[str] = set()
-    for source_id in ids:
+    parents = {source.id: source.derived_from for source in sources.values()}
+
+    def voice(source_id: str) -> str:
         source = sources.get(source_id)
-        if source is None:
-            # Unknown source: it has no declared derivation, so it stands on its own.
-            if source_id not in kept:
-                kept.append(source_id)
-            continue
-        if set(source.derived_from) & present:
-            continue
-        publisher = source.publisher.strip().lower()
-        if publisher and publisher in seen_publishers:
-            continue
-        if publisher:
-            seen_publishers.add(publisher)
-        if source_id not in kept:
-            kept.append(source_id)
-    return kept
+        publisher = source.publisher.strip().lower() if source else ""
+        return f"publisher:{publisher}" if publisher else f"id:{source_id}"
+
+    origins = [
+        {voice(origin) for origin in derivation_chain(parents.get(source_id, ()), parents)}
+        for source_id in ids
+    ]
+    return [ids[i] for i in distinct_voices([voice(source_id) for source_id in ids], origins)]
 
 
 @dataclass(frozen=True)

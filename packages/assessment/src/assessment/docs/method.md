@@ -68,15 +68,14 @@ A declared confidence is a claim about the evidence, so the evidence sets a ceil
 |---|---|
 | `low` | nothing diagnostic discriminates — shared tradecraft, vendor wording, structural overlap |
 | `moderate` | at least one diagnostic item discriminates, all from one source |
-| `high` | at least one diagnostic item discriminates **and** two independent sources contribute diagnostics |
+| `high` | at least one diagnostic item discriminates **and** two independent registered sources contribute diagnostics |
 
 A grade **below** the ceiling is allowed: an analyst may be more cautious than the evidence.
 A grade **above** it is `grade-exceeds-evidence`, a high finding, and the run exits 1. A
 claim that declares no grade is `no-grade`, also high: there is no silent default.
 
-Independence is by source string, normalised. That is a coarse proxy — a dossier that needs
-finer independence should model its sources as sources — but it is checkable and it fails
-closed.
+Only sources registered with a publisher in the dossier's `sources` can support `high`. Without a
+registry, sources are compared as normalised text and the ceiling is at most `moderate`.
 
 ## Two modes, one independence rule
 
@@ -88,7 +87,7 @@ two modes:
 | Mode | Hypotheses | What counts | Ceiling |
 |---|---|---|---|
 | `ach` | two or more | diagnostic items that discriminate | `low` / `moderate` / `high` as above |
-| `claim` | one — the claim itself | items that bear **directly** on the claim (`direct`), whatever their evidence type | no direct item `low`; one independent source `moderate`; two `high` |
+| `claim` | one — the claim itself | items that bear **directly** on the claim (`direct`), whatever their evidence type | no direct item `low`; one independent source `moderate`; two registered `high` |
 
 In both modes independence is structural and contradiction lowers the ceiling — in `claim`
 mode there is no alternative to weigh, so only the first applies. A claim with **no**

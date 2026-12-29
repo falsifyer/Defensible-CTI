@@ -12,12 +12,13 @@ The ceiling is deliberately conservative and stated in one place:
 * **moderate** — at least one diagnostic item discriminates, but all of it comes from a
   single independent source.
 * **high** — at least one diagnostic item discriminates **and** at least two independent
-  sources contribute diagnostic evidence.
+  **registered** sources contribute diagnostic evidence. A source is registered when the
+  dossier's registry gives it a publisher; source text alone cannot show independence.
 
 Two things move it down:
 
-* **independence is structural** — a source that derives from another present is not a
-  second voice, and two reports from one publisher are one voice (``sources.py``);
+* **independence is structural** — two sources that lead back to one origin are one voice,
+  cited or not, and so are two reports from one publisher (``sources.py``);
 * **contradiction is not density** — if the diagnostic evidence that contradicts the
   favoured hypothesis outweighs the diagnostic evidence that supports it, the ceiling
   drops one step. Three strong items pointing the other way do not raise a grade.
@@ -48,6 +49,7 @@ class EvidenceProfile:
     sources: tuple[str, ...]
     source_ids: tuple[str, ...]
     registered: bool
+    registered_voices: int
     inconsistent_weight: float
     consistent_weight: float
     mode: str = "ach"
@@ -65,6 +67,7 @@ class EvidenceProfile:
             "sources": list(self.sources),
             "source_ids": list(self.source_ids),
             "registered_sources": self.registered,
+            "independent_registered_sources": self.registered_voices,
             "inconsistent_weight": self.inconsistent_weight,
             "consistent_weight": self.consistent_weight,
         }
@@ -104,6 +107,8 @@ def profile(
             keys.append(key.key)
             ids.append(item.source_id or key.key)
     independent = independent_ids(keys, known) if registered else keys
+    # Without a publisher, a registry entry says no more than a source string.
+    named = [key for key in keys if key in known and known[key].publisher.strip()]
 
     inconsistent = 0.0
     consistent = 0.0
@@ -126,6 +131,7 @@ def profile(
         sources=tuple(keys),
         source_ids=tuple(ids),
         registered=registered,
+        registered_voices=len(independent_ids(named, known)),
         inconsistent_weight=round(inconsistent, 4),
         consistent_weight=round(consistent, 4),
         mode=mode,
@@ -142,7 +148,7 @@ def ceiling(
     """The strongest confidence this evidence can support.
 
     With competing hypotheses (``mode="ach"``) the ceiling depends on diagnostic items
-    that discriminate and on independent sources. For a claim with no alternatives
+    that discriminate and on independent registered sources. For a claim with no alternatives
     (``mode="claim"``) it depends on items that bear directly on the claim, with the same
     independence rule and no contradiction step.
     """
@@ -150,13 +156,29 @@ def ceiling(
     if mode == "claim":
         if not described.direct:
             return Confidence.LOW
-        return Confidence.HIGH if described.independent_sources >= 2 else Confidence.MODERATE
+        return Confidence.HIGH if described.registered_voices >= 2 else Confidence.MODERATE
     if not described.diagnostic_discriminating:
         return Confidence.LOW
-    top = Confidence.HIGH if described.independent_sources >= 2 else Confidence.MODERATE
+    top = Confidence.HIGH if described.registered_voices >= 2 else Confidence.MODERATE
     if described.inconsistent_weight > described.consistent_weight:
         top = _BY_RANK[_RANK[top] - 1]
     return top
+
+
+def _independence_reason(described: EvidenceProfile, role: str) -> str:
+    voices = described.registered_voices
+    if voices >= 2 or voices == described.independent_sources:
+        return f"{voices} independent registered source(s) {role} (derived sources count once)"
+    if described.independent_sources >= 2:
+        return (
+            f"{described.independent_sources} distinct sources {role}, but {voices} of them "
+            "registered with a publisher: moderate is the ceiling until two independent "
+            "sources are registered"
+        )
+    return (
+        f"the sources that {role} are a single voice: moderate is the ceiling (register the "
+        "sources to make independence checkable)"
+    )
 
 
 def derived_grade(
@@ -180,20 +202,7 @@ def derived_grade(
                 f"{len(described.direct)} direct item(s) bear on the claim "
                 f"({', '.join(described.direct)})"
             )
-            if described.registered:
-                reasons.append(
-                    f"{described.independent_sources} independent registered source(s) carry "
-                    "direct evidence (derived sources count once)"
-                )
-            elif described.independent_sources >= 2:
-                reasons.append(
-                    f"{described.independent_sources} distinct source strings carry direct evidence"
-                )
-            else:
-                reasons.append(
-                    "direct evidence comes from a single source: moderate is the ceiling "
-                    "(register the claim's sources to make independence checkable)"
-                )
+            reasons.append(_independence_reason(described, "carry direct evidence"))
     elif not described.diagnostic_discriminating:
         reasons.append(
             "no diagnostic item discriminates between the hypotheses: shared tradecraft "
@@ -204,18 +213,7 @@ def derived_grade(
             f"{len(described.diagnostic_discriminating)} diagnostic item(s) discriminate "
             f"({', '.join(described.diagnostic_discriminating)})"
         )
-        if described.registered:
-            reasons.append(
-                f"{described.independent_sources} independent registered source(s) contribute "
-                "diagnostic evidence (derived sources count once)"
-            )
-        elif described.independent_sources >= 2:
-            reasons.append(f"{described.independent_sources} distinct source strings contribute diagnostic evidence")
-        else:
-            reasons.append(
-                "diagnostic evidence comes from a single source: moderate is the ceiling "
-                "(register the dossier's sources to make independence checkable)"
-            )
+        reasons.append(_independence_reason(described, "contribute diagnostic evidence"))
         if described.inconsistent_weight > described.consistent_weight:
             reasons.append(
                 f"diagnostic evidence against the favoured hypothesis outweighs the evidence for it "
@@ -243,6 +241,7 @@ def policy() -> dict[str, Any]:
                 "sources from one publisher are one voice"
             ),
             "derived_from": True,
+            "registered": "only sources registered with a publisher can support high",
         },
         "modes": {
             "ach": {
@@ -254,7 +253,7 @@ def policy() -> dict[str, Any]:
                 "ceilings": {
                     "none": "low",
                     "one_independent_source": "moderate",
-                    "two_independent_sources": "high",
+                    "two_independent_registered_sources": "high",
                 },
                 "modifier": (
                     "if diagnostic weight against the favoured hypothesis exceeds the weight "
@@ -267,7 +266,7 @@ def policy() -> dict[str, Any]:
                 "ceilings": {
                     "none": "low",
                     "one_independent_source": "moderate",
-                    "two_independent_sources": "high",
+                    "two_independent_registered_sources": "high",
                 },
                 "modifier": "none: there is no competing hypothesis to weigh against",
             },
@@ -303,13 +302,17 @@ def check_declared(
         )
         return findings
     if _RANK[declared] > _RANK[top]:
-        hint = "direct evidence" if mode == "claim" else "diagnostic evidence"
+        described = profile(evidence, sources, favoured, mode)
+        if described.independent_sources >= 2 > described.registered_voices and top is Confidence.MODERATE:
+            hint = "register two independent sources with their publisher"
+        else:
+            hint = f"add {'direct' if mode == 'claim' else 'diagnostic'} evidence"
         findings.append(
             finding(
                 "grade-exceeds-evidence",
                 HIGH,
                 f"declared confidence {declared.value} exceeds what the evidence supports "
-                f"({top.value}): add {hint} or lower the grade",
+                f"({top.value}): {hint} or lower the grade",
             )
         )
     return findings

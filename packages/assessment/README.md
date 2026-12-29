@@ -15,7 +15,7 @@ the judgements.
 
 - A claim with **no declared grade** (`no-grade`): there is no silent default to `low`.
 - A grade **above the ceiling** the evidence supports (`grade-exceeds-evidence`). `high`
-  needs a diagnostic discriminating item and two independent sources; shared tradecraft
+  needs a diagnostic discriminating item and two independent registered sources; shared tradecraft
   alone cannot exceed `low`.
 - A comparison with **one hypothesis** (`no-hypotheses`): one option is not analysis.
 - A claim whose declared sources derive from one another: independence is structural, not

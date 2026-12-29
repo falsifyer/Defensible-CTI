@@ -38,13 +38,45 @@ def test_one_diagnostic_item_from_one_source_caps_at_moderate() -> None:
     assert ceiling(evidence) == "moderate"
 
 
-def test_two_independent_sources_of_diagnostic_evidence_allow_high() -> None:
+def test_unregistered_sources_cannot_reach_high() -> None:
     evidence = [
         _item("E1", "vendor A", EvidenceType.INFRASTRUCTURE, a=Consistency.CONSISTENT, b=Consistency.INCONSISTENT),
         _item("E2", "vendor B", EvidenceType.CODE, a=Consistency.CONSISTENT, b=Consistency.INCONSISTENT),
     ]
-    assert ceiling(evidence) == "high"
-    assert derived_grade(evidence)["profile"]["independent_sources"] == 2
+    result = derived_grade(evidence)
+    assert result["ceiling"] == "moderate"
+    assert result["profile"]["independent_sources"] == 2
+    assert result["profile"]["independent_registered_sources"] == 0
+    assert "until two independent sources are registered" in " ".join(result["reasons"])
+    assert "register two independent sources" in check_declared("high", evidence)[0]["message"]
+
+
+@pytest.mark.parametrize(
+    "sources",
+    [
+        pytest.param([{"id": "Dragos 2025", "publisher": "Dragos"}], id="only-one-registered"),
+        pytest.param([{"id": "Dragos 2025"}, {"id": "Dragos 2026"}], id="registered-without-publisher"),
+    ],
+)
+def test_two_editions_of_one_report_cannot_reach_high(sources: list[dict[str, str]]) -> None:
+    verdicts = {"a": Consistency.CONSISTENT, "b": Consistency.INCONSISTENT}
+    evidence = [
+        Evidence("E1", "s", "Dragos 2025", EvidenceType.CODE, verdicts, "Dragos 2025"),
+        Evidence("E2", "s", "Dragos 2026", EvidenceType.INFRASTRUCTURE, verdicts, "Dragos 2026"),
+    ]
+    assert ceiling(evidence, sources) == "moderate"
+    assert check_declared("high", evidence, sources)[0]["code"] == "grade-exceeds-evidence"
+
+
+def test_an_unregistered_source_does_not_take_high_away() -> None:
+    verdicts = {"a": Consistency.CONSISTENT, "b": Consistency.INCONSISTENT}
+    sources = [{"id": "a", "publisher": "A"}, {"id": "b", "publisher": "B"}]
+    evidence = [
+        Evidence("E1", "s", "blog", EvidenceType.CODE, verdicts),
+        Evidence("E2", "s", "x", EvidenceType.CODE, verdicts, "a"),
+        Evidence("E3", "s", "y", EvidenceType.CODE, verdicts, "b"),
+    ]
+    assert ceiling(evidence, sources) == "high"
 
 
 def test_a_diagnostic_item_that_does_not_discriminate_does_not_raise_the_ceiling() -> None:
