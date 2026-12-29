@@ -42,7 +42,7 @@ regla, el dossier puede imprimir “moderada” porque hay mucha tinta. Con la r
 lo pone el único ítem que puede distinguir algo.
 
 El ejemplo público del repositorio, VOLTZITE vs Volt Typhoon, terminó mostrando algo
-incómodo: la hipótesis “same actor” tenía **0.5 de contradicción de identidad y 1.0 de
+incómodo: la hipótesis “same actor” tenía **0.5 de contradicción de identidad y 0.5 de
 contexto**, y ningún soporte diagnóstico. El motor ya no la presenta como favorita; dice
 que está addressed but unsupported.
 

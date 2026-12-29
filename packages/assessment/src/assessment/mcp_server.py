@@ -41,12 +41,17 @@ def grade_claim(
 
 
 @server.tool()
-def weigh_evidence(evidence: list[dict[str, Any]], hypotheses: list[str]) -> dict[str, Any]:
+def weigh_evidence(
+    evidence: list[dict[str, Any]],
+    hypotheses: list[str],
+    sources: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     """Compare competing hypotheses against evidence (ACH); hypotheses may be any labels.
 
-    At least two hypotheses are required: one option is not analysis.
+    At least two hypotheses are required: one option is not analysis. ``sources`` is the
+    source registry; with it, copies of one origin count as one voice.
     """
-    return weigh(evidence, hypotheses)
+    return weigh(evidence, hypotheses, sources)
 
 
 @server.tool()

@@ -12,8 +12,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `independent_registered_sources`; in `policy()`, `two_independent_sources` is now
   `two_independent_registered_sources`.
 
+- **The assessment schema describes the source registry** (`sources`) and `source_id`. Both
+  stay optional, so `schema_version` does not change.
+
 ### Fixed
 
+- **The ranking does not count copies.** `inconsistency_counts` and `inconsistency_scores`
+  grouped by publisher and ignored `derived_from`, so a copy added a contradiction and could
+  break a tie. They now use the ceiling's independence rule.
 - **Independence follows the whole derivation chain.** Two sources that copy an uncited
   third, or a copy of a copy whose middle link is not cited, counted as two voices and
   allowed `high`. `independent_ids` and `independent_sources` now treat any shared origin

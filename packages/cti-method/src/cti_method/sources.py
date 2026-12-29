@@ -12,9 +12,12 @@ whether or not the dossier cites that origin.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any
+from functools import cache
+from typing import Any, TypeVar
+
+Node = TypeVar("Node", bound=Hashable)
 
 
 @dataclass(frozen=True)
@@ -49,12 +52,12 @@ def registry(source_items: list[Any] | None) -> dict[str, SourceRef]:
     return found
 
 
-def derivation_chain(start: Iterable[str], parents: Mapping[str, Iterable[str]]) -> set[str]:
+def derivation_chain(start: Iterable[Node], parents: Mapping[Node, Iterable[Node]]) -> set[Node]:
     """Everything reachable from ``start`` through ``parents``, ``start`` included.
 
     Each node is visited once, so sources that point at each other do not loop.
     """
-    found: set[str] = set()
+    found: set[Node] = set()
     pending = list(start)
     while pending:
         node = pending.pop()
@@ -96,6 +99,23 @@ def distinct_voices(voices: Sequence[str], origins: Sequence[set[str]]) -> list[
     return sorted(kept)
 
 
+def _lineage(ids: Sequence[str], sources: Mapping[str, SourceRef]) -> tuple[list[str], list[set[str]]]:
+    """The voice of each id and every voice it derives from, through uncited sources."""
+    parents = {source.id: source.derived_from for source in sources.values()}
+
+    def voice(source_id: str) -> str:
+        source = sources.get(source_id)
+        publisher = source.publisher.strip().lower() if source else ""
+        # An id is opaque: one that happens to equal a publisher name is not that publisher.
+        return f"publisher:{publisher}" if publisher else f"id:{source_id}"
+
+    origins = [
+        {voice(origin) for origin in derivation_chain(parents.get(source_id, ()), parents)}
+        for source_id in ids
+    ]
+    return [voice(source_id) for source_id in ids], origins
+
+
 def independent_ids(ids: list[str], sources: dict[str, SourceRef]) -> list[str]:
     """Keep one id per independent voice, following derivation through uncited sources.
 
@@ -104,18 +124,47 @@ def independent_ids(ids: list[str], sources: dict[str, SourceRef]) -> list[str]:
     truth. An id missing from the registry has no declared derivation, so it stands on its
     own unless a registered source derives from it.
     """
-    parents = {source.id: source.derived_from for source in sources.values()}
+    return [ids[i] for i in distinct_voices(*_lineage(ids, sources))]
 
-    def voice(source_id: str) -> str:
-        source = sources.get(source_id)
-        publisher = source.publisher.strip().lower() if source else ""
-        return f"publisher:{publisher}" if publisher else f"id:{source_id}"
 
-    origins = [
-        {voice(origin) for origin in derivation_chain(parents.get(source_id, ()), parents)}
-        for source_id in ids
-    ]
-    return [ids[i] for i in distinct_voices([voice(source_id) for source_id in ids], origins)]
+def voice_score(weights: Mapping[str, float], sources: Mapping[str, SourceRef]) -> float:
+    """The most weight that sources sharing no voice and no origin can add up to.
+
+    With every weight at 1 it is the number of independent voices. Being a maximum, it does
+    not depend on the order or the names of the sources, repeating one changes nothing, and
+    a new source can only raise it by what it does not share with the others.
+    """
+    ids = list(weights)
+    heaviest: dict[frozenset[str], float] = {}
+    for source_id, voice, origin in zip(ids, *_lineage(ids, sources), strict=True):
+        lineage = frozenset({voice} | origin)
+        heaviest[lineage] = max(heaviest.get(lineage, 0.0), weights[source_id])
+
+    overlaps = {one: {two for two in heaviest if not one.isdisjoint(two)} for one in heaviest}
+
+    @cache
+    def best(remaining: frozenset[frozenset[str]]) -> float:
+        # Leave out a source when a neighbour weighs as much and overlaps nothing else.
+        left = set(remaining)
+        for one in remaining:
+            near = overlaps[one] & left
+            if any(
+                heaviest[two] >= heaviest[one] and overlaps[two] & left <= near
+                for two in near - {one}
+            ):
+                left.discard(one)
+        total = 0.0
+        while left:
+            # Sources that no overlap connects do not affect each other: solve them apart.
+            group = derivation_chain([next(iter(left))], {one: overlaps[one] & left for one in left})
+            left -= group
+            busiest = max(group, key=lambda one: len(overlaps[one] & group))
+            rest = frozenset(group - overlaps[busiest])
+            taken = heaviest[busiest] + (best(rest) if rest else 0.0)
+            total += max(taken, best(frozenset(group - {busiest}))) if len(group) > 1 else taken
+        return total
+
+    return best(frozenset(heaviest))
 
 
 @dataclass(frozen=True)

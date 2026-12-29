@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from itertools import combinations, permutations
+from random import Random
 
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from cti_method import schema
+from cti_method.ach import inconsistency_counts, inconsistency_scores, tied_at_top
 from cti_method.adjudication import (
     Adjudication,
     Source,
@@ -18,7 +22,8 @@ from cti_method.adjudication import (
     filter_adjudication,
     independent_sources,
 )
-from cti_method.sources import independent_ids, registry
+from cti_method.evidence import Consistency, Evidence, EvidenceType
+from cti_method.sources import derivation_chain, independent_ids, registry
 
 
 def _registry(**derived: list[str]):
@@ -126,3 +131,164 @@ def test_adjudication_follows_a_chain_back_to_an_unlisted_origin() -> None:
 @pytest.mark.parametrize("extra", [(), (_source("Other"),)])
 def test_adjudication_survives_a_cycle(extra: tuple[Source, ...]) -> None:
     assert _publishers(_source("A", "B"), _source("B", "A"), *extra) == ["A", *(s.publisher for s in extra)]
+
+
+# ------------------------------------------------------------------ the ranking
+
+
+def _against(source_id: str, reliability: str = "", kind: EvidenceType = EvidenceType.CODE) -> Evidence:
+    """One item from ``source_id`` that contradicts ``x`` and supports ``y``."""
+    return Evidence(
+        f"E-{source_id}", "s", source_id, kind,
+        {"x": Consistency.INCONSISTENT, "y": Consistency.CONSISTENT}, source_id, reliability,
+    )
+
+
+@pytest.mark.parametrize(
+    ("derived", "cited"),
+    [
+        pytest.param({"a": [], "b": ["a"]}, ["a", "b"], id="direct-copy"),
+        pytest.param({"o": [], "a": ["o"], "b": ["o"]}, ["a", "b"], id="uncited-origin"),
+        pytest.param({"c": [], "b": ["c"], "a": ["b"]}, ["a", "c"], id="uncited-middle-link"),
+        pytest.param({"a": ["b"], "b": ["a"]}, ["a", "b"], id="cycle"),
+    ],
+)
+def test_a_copy_adds_no_contradiction_to_the_ranking(derived: dict[str, list[str]], cited: list[str]) -> None:
+    sources = list(_registry(**derived).values())
+    evidence = [_against(source_id, "A") for source_id in cited]
+    for order in (evidence, evidence[::-1]):
+        assert inconsistency_counts(order, ["x", "y"], sources) == {"x": 1, "y": 0}
+        assert inconsistency_scores(order, ["x", "y"], sources) == {"x": 1.0, "y": 0.0}
+
+
+def test_a_copy_cannot_break_a_tie() -> None:
+    sources = list(_registry(a=[], b=["a"], c=[]).values())
+    for_x = Evidence(
+        "E-c", "s", "c", EvidenceType.CODE,
+        {"x": Consistency.CONSISTENT, "y": Consistency.INCONSISTENT}, "c", "A",
+    )
+    evidence = [_against("a", "A"), _against("b", "A"), for_x]
+    assert tied_at_top(evidence, ["x", "y"], sources) == ["x", "y"]
+
+
+def test_a_voice_weighs_as_much_as_its_most_reliable_item() -> None:
+    sources = list(_registry(a=[], b=["a"], c=[]).values())
+    evidence = [_against("a", "E"), _against("b", "A"), _against("c", "E")]
+    for order in permutations(evidence):
+        assert inconsistency_scores(list(order), ["x"], sources) == {"x": 1.2}
+        assert inconsistency_counts(list(order), ["x"], sources) == {"x": 2}
+
+
+def test_an_unregistered_name_and_its_publisher_stay_one_voice() -> None:
+    sources = [{"id": "s1", "publisher": "Dragos"}]
+    loose = Evidence("E1", "s", "dragos", EvidenceType.CODE, {"x": Consistency.INCONSISTENT})
+    assert inconsistency_counts([_against("s1"), loose], ["x"], sources) == {"x": 1}
+
+
+@pytest.mark.parametrize(
+    ("sources", "cited"),
+    [
+        ([{"id": "text:acme", "publisher": "Other"}], "text:acme"),
+        ([], "text:acme"),
+        ([{"id": "copy", "derived_from": ["text:acme"]}], "copy"),
+    ],
+)
+def test_loose_text_cannot_replace_an_opaque_source_id(sources: list[dict], cited: str) -> None:
+    loose = Evidence("E1", "s", "Acme", EvidenceType.CODE, {"x": Consistency.INCONSISTENT})
+    evidence = [_against(cited, "A"), loose, replace(loose, id="E2")]
+    for order in (evidence, evidence[::-1]):
+        assert inconsistency_counts(order, ["x"], sources) == {"x": 2}
+        assert inconsistency_scores(order, ["x"], sources) == {"x": round(1.0 + loose.weight, 4)}
+
+
+def test_an_id_that_equals_a_publisher_is_not_that_publisher() -> None:
+    known = registry(
+        [{"id": "acme"}, {"id": "other", "publisher": "acme"}, {"id": "copy", "derived_from": ["acme"]}]
+    )
+    assert independent_ids(["acme", "other"], known) == ["acme", "other"]
+    assert independent_ids(["copy", "other"], known) == ["copy", "other"]
+
+
+def test_repeating_a_source_does_not_move_a_roundup() -> None:
+    entries = [
+        {"id": "a", "publisher": "A"},
+        {"id": "b", "publisher": "B"},
+        {"id": "c", "publisher": "C", "derived_from": ["a", "b"]},
+        {"id": "d", "publisher": "D", "derived_from": ["b"]},
+        {"id": "bb", "publisher": "D", "derived_from": ["b"]},
+    ]
+    evidence = [_against("a", "E"), _against("b", "E"), _against("c", "A"), _against("d", "B")]
+    once = inconsistency_scores(evidence, ["x"], entries)
+    assert inconsistency_scores([*evidence, _against("bb", "B")], ["x"], entries) == once
+
+
+@given(
+    st.fixed_dictionaries({node: st.lists(st.sampled_from(NODES), max_size=2) for node in NODES}),
+    st.dictionaries(st.sampled_from(NODES), st.sampled_from("ABCDE"), min_size=1),
+)
+def test_the_score_is_the_heaviest_set_of_sources_that_share_no_origin(
+    derived: dict[str, list[str]], bands: dict[str, str]
+) -> None:
+    known = _registry(**derived)
+    evidence = [_against(source_id, band) for source_id, band in bands.items()]
+    lineage = {node: derivation_chain([node], derived) for node in NODES}
+    disjoint = [
+        subset
+        for size in range(1, len(evidence) + 1)
+        for subset in combinations(evidence, size)
+        if all(lineage[one.source_id].isdisjoint(lineage[two.source_id]) for one, two in combinations(subset, 2))
+    ]
+    sources = list(known.values())
+    heaviest = max(sum(item.weight for item in subset) for subset in disjoint)
+    assert inconsistency_scores(evidence, ["x"], sources)["x"] == round(heaviest, 4)
+    assert inconsistency_counts(evidence, ["x"], sources)["x"] == max(map(len, disjoint))
+
+
+@given(
+    st.fixed_dictionaries({node: st.lists(st.sampled_from(NODES), max_size=2) for node in NODES}),
+    st.lists(st.tuples(st.sampled_from(NODES), st.sampled_from("ABCDE")), min_size=1, max_size=6),
+    st.randoms(use_true_random=False),
+)
+def test_the_ranking_ignores_the_order_of_the_evidence(
+    derived: dict[str, list[str]], items: list[tuple[str, str]], random: Random
+) -> None:
+    sources = list(_registry(**derived).values())
+    evidence = [
+        replace(_against(source_id, band), id=f"E{number}") for number, (source_id, band) in enumerate(items)
+    ]
+    shuffled = random.sample(evidence, len(evidence))
+    assert inconsistency_scores(evidence, ["x"], sources) == inconsistency_scores(shuffled, ["x"], sources)
+    assert inconsistency_counts(evidence, ["x"], sources) == inconsistency_counts(shuffled, ["x"], sources)
+
+
+# ------------------------------------------------------------------ the schema
+
+
+@pytest.mark.parametrize(
+    ("change", "valid"),
+    [
+        ({"sources": [{"id": "s1", "publisher": "A", "derived_from": ["s2"], "title": "extra is allowed"}]}, True),
+        ({"sources": [{"publisher": "A"}]}, False),
+        ({"sources": [{"id": "s1", "derived_from": "s2"}]}, False),
+        ({"sources": {"s1": {"publisher": "A"}}}, False),
+        ({}, True),
+    ],
+)
+def test_the_assessment_schema_describes_the_registry(change: dict, valid: bool) -> None:
+    jsonschema = pytest.importorskip("jsonschema")
+    document = {
+        "schema_version": "1.0",
+        "id": "a-1",
+        "question": "?",
+        "hypotheses": ["x", "y"],
+        "evidence": [
+            {
+                "id": "E1", "statement": "s", "source": "A", "source_id": "s1",
+                "type": "code", "consistency": {"x": "C"},
+            }
+        ],
+        "judgement": {"confidence": "low"},
+        **change,
+    }
+    validator = jsonschema.Draft202012Validator(schema.document("assessment"))
+    assert validator.is_valid(document) is valid

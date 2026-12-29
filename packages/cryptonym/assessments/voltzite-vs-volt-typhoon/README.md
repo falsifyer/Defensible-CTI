@@ -15,7 +15,7 @@ matrix is illustrative of the method, not a live intelligence product.
 
 The engine makes no single call: `distinct_but_overlapping` and `brokered_shared_access`
 are tied, and the ceiling is `moderate`. `same_actor` is behind both,
-because independent voices contradict it and no diagnostic item supports it.
+because an independent voice contradicts it and no diagnostic item supports it.
 
 The dossier declares `same_actor` as a roughly even chance at `low` confidence, below the
 ceiling. That is the author's judgement, aligned in 1.1.0 with version 2.1 of the published
@@ -58,13 +58,10 @@ CISA for E5 and E6, the first source cited. Assigning E9 to any other cited sour
 none, leaves the tie and the ceiling as they are.
 
 Registering the sources changed one number: contradictions of `same_actor` fell from 4
-voices (score 2.0) to 2 voices (score 1.0), because three items resting on Dragos now count
-once. The tie and the ceiling did not change. The ceiling stays at `moderate` because E7 has
+voices (score 2.0) to 1 (score 0.5). Three of the items rest on Dragos and count once, and
+MITRE (E4) derives from Dragos and CISA, so it is not a second voice. The tie and the ceiling did not change. The ceiling stays at `moderate` because E7 has
 one origin. Counting MITRE as a second, independent voice for it would raise the ceiling to
 `high`, and the publication does not support that.
-
-The ranking does not read `derived_from`; only the ceiling does. MITRE (E4) therefore still
-counts as a separate voice against `same_actor`.
 
 ## Open questions
 
