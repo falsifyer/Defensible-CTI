@@ -50,13 +50,19 @@ def _evidence(items: list[dict[str, Any]]) -> list[cti_method.Evidence]:
     ]
 
 
-def ceiling_for(evidence: list[dict[str, Any]], mode: str = "ach") -> dict[str, Any]:
+def ceiling_for(
+    evidence: list[dict[str, Any]],
+    mode: str = "ach",
+    sources: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     """The ceiling the evidence sets on a declared confidence, with its reasons.
+
+    ``sources`` is the dossier's registry. Without it the ceiling is at most ``moderate``.
 
     ``mode="claim"`` grades a claim with no competing hypotheses: what matters is whether
     an item bears directly on the claim, not whether it distinguishes actors.
     """
-    return derived_grade(_evidence(evidence), mode=mode)
+    return derived_grade(_evidence(evidence), sources, mode=mode)
 
 
 def grade(

@@ -63,7 +63,7 @@ would change it, and whether it may leave.*
 >
 > The idea is simple and slightly uncomfortable: **a grade is a claim about evidence, so the
 > evidence sets a ceiling on it.** `high` needs a diagnostic item that discriminates and two
-> independent sources; shared tradecraft alone cannot exceed `low`. Declare more and the tool
+> independent registered sources; shared tradecraft alone cannot exceed `low`. Declare more and the tool
 > refuses, with exit code 1. A claim with no declared grade is refused too.
 >
 > The rest follows: a PIR must name the decision it informs; a hunt plan must be falsifiable

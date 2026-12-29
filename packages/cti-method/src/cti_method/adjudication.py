@@ -9,8 +9,8 @@ Three rules:
 
 1. **External truth only.** A binary truth (same / distinct) must be established by
    sources, not by the author. ``author-assertion`` and ``single-source`` never qualify.
-2. **Independence.** Two sources that derive from one another are one voice. A source
-   that declares ``derived_from`` another present in the case does not count again.
+2. **Independence.** Two sources that derive from one another, or that lead back to one
+   origin, are one voice, whether or not the case lists that origin.
 3. **Disagreement is a result, not a round to win.** A hard conflict (some source
    asserts same, another asserts distinct) is ``contested`` and is excluded from the
    error rates. A scope dissent (a source that stops at overlap while another asserts
@@ -23,6 +23,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from enum import IntEnum, StrEnum
 from typing import Any
+
+from cti_method.sources import derivation_chain, distinct_voices
 
 
 class Truth(StrEnum):
@@ -153,24 +155,22 @@ class Admissibility:
 
 
 def independent_sources(sources: Iterable[Source]) -> list[Source]:
-    """Keep one voice per publisher, and drop any source that derives from another present.
+    """Keep one source per independent voice, following ``derived_from`` to the origin.
 
-    Two outlets repeating one origin are one voice; so are two documents from the same
-    publisher. Neither is corroboration.
+    Two outlets repeating one origin are one voice, even when the case does not list that
+    origin; so are two documents from the same publisher. Neither is corroboration.
     """
     sources = list(sources)
-    present = {source.publisher for source in sources}
-    seen: set[str] = set()
-    result: list[Source] = []
-    for source in sources:
-        if set(source.derived_from) & present:
-            continue
-        key = source.publisher.strip().lower()
-        if key in seen:
-            continue
-        seen.add(key)
-        result.append(source)
-    return result
+    voices = [_voice(source.publisher) for source in sources]
+    parents: dict[str, set[str]] = {}
+    for source, voice in zip(sources, voices, strict=True):
+        parents.setdefault(voice, set()).update(map(_voice, source.derived_from))
+    origins = [derivation_chain(map(_voice, source.derived_from), parents) for source in sources]
+    return [sources[i] for i in distinct_voices(voices, origins)]
+
+
+def _voice(publisher: str) -> str:
+    return publisher.strip().lower()
 
 
 def _verdict(
