@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from cti_method.stix import TLP
 
 from sharegate.core import check_stix, check_tlp, pre_share, tlp_policy
@@ -116,6 +117,32 @@ def test_an_unmarked_infrastructure_is_not_shareable() -> None:
     assert "stix-no-marking" in _codes(result)
 
 
+@pytest.mark.parametrize(
+    "observable",
+    [
+        {"type": "user-account", "account_login": "victim-admin", "display_name": "Victim Admin"},
+        {"type": "email-addr", "value": "victim@example.com"},
+        {"type": "ipv4-addr", "value": "198.51.100.7"},
+    ],
+    ids=lambda item: item["type"],
+)
+def test_an_unmarked_observable_is_not_shareable(observable: dict) -> None:
+    """STIX 2.1 defines ``object_marking_refs`` on observables: no marking, no sharing."""
+    ident = f"{observable['type']}--33333333-3333-4333-8333-333333333333"
+    unmarked = {**observable, "spec_version": "2.1", "id": ident}
+
+    result = pre_share({**VALID_BUNDLE, "objects": [*VALID_BUNDLE["objects"], unmarked]})
+    findings = [item for item in result["findings"] if item["code"] == "stix-no-marking"]
+    assert [item["severity"] for item in findings] == ["high"]
+    assert ident in findings[0]["message"]
+    assert result["shareable"] is False
+
+    marked = {**unmarked, "object_marking_refs": [MARKING["id"]]}
+    result = pre_share({**VALID_BUNDLE, "objects": [*VALID_BUNDLE["objects"], marked]})
+    assert "stix-no-marking" not in _codes(result)
+    assert result["shareable"] is True, result["findings"]
+
+
 def test_a_clear_bundle_of_iocs_is_not_blocked() -> None:
     """Regression: an IP inside a cyber-observable is an indicator, not a leak.
 
@@ -131,6 +158,7 @@ def test_a_clear_bundle_of_iocs_is_not_blocked() -> None:
                 "spec_version": "2.1",
                 "id": "ipv4-addr--33333333-3333-4333-8333-333333333333",
                 "value": "198.51.100.7",
+                "object_marking_refs": [MARKING["id"]],
             },
             VALID_BUNDLE["objects"][1],
         ],
@@ -262,3 +290,72 @@ def test_the_gate_reports_that_it_could_not_check() -> None:
     unavailable = {"valid": False, "checked": False, "findings": [], "by_severity": {}, "objects": 0}
     with mock.patch("sharegate.core.validate_bundle", return_value=unavailable):
         assert pre_share(VALID_BUNDLE)["checked"] is False
+
+
+_ACCOUNT = {
+    "type": "user-account",
+    "spec_version": "2.1",
+    "id": "user-account--88888888-8888-4888-8888-888888888888",
+    "account_login": "jdoe-admin",
+}
+_EMAIL = {
+    "type": "email-addr",
+    "spec_version": "2.1",
+    "id": "email-addr--99999999-9999-4999-8999-999999999999",
+    "value": "jane.doe@example.com",
+}
+
+
+def _with_observable(observable: dict, label: str) -> dict:
+    """A bundle marked ``label`` throughout, with one observable added."""
+    definition = {**MARKING, "id": TLP[label]["id"], "name": TLP[label]["name"]}
+    marked = [{**item, "object_marking_refs": [definition["id"]]} for item in (VALID_BUNDLE["objects"][1], observable)]
+    return {**VALID_BUNDLE, "objects": [definition, *marked]}
+
+
+def test_a_permissive_account_or_email_observable_is_flagged_but_does_not_block() -> None:
+    for observable, value in ((_ACCOUNT, "jdoe-admin"), (_EMAIL, "jane.doe@example.com")):
+        for label in ("CLEAR", "GREEN"):
+            result = pre_share(_with_observable(observable, label))
+            findings = [item for item in result["findings"] if item["code"] == "tlp-identity-permissive"]
+            assert [item["severity"] for item in findings] == ["medium"], (observable["type"], label)
+            assert observable["id"] in findings[0]["message"]
+            assert value not in findings[0]["message"], "the report must not repeat the personal value"
+            assert result["shareable"] is True, result["findings"]
+
+
+def test_a_restrictive_account_or_email_observable_is_not_flagged() -> None:
+    for observable in (_ACCOUNT, _EMAIL):
+        for label in ("AMBER", "AMBER+STRICT", "RED"):
+            assert check_tlp(_with_observable(observable, label))["findings"] == []
+
+
+def test_permissive_ip_and_domain_observables_are_not_flagged() -> None:
+    for object_type, value in (("ipv4-addr", "198.51.100.7"), ("domain-name", "jane.example.com")):
+        observable = {
+            "type": object_type,
+            "spec_version": "2.1",
+            "id": f"{object_type}--99999999-9999-4999-8999-999999999999",
+            "value": value,
+        }
+        assert check_tlp(_with_observable(observable, "CLEAR"))["findings"] == []
+
+
+def test_the_identity_warning_reads_the_marking_of_the_observable_itself() -> None:
+    """A CLEAR report next to an AMBER address does not make the address public."""
+    amber = {**MARKING, "id": TLP["AMBER"]["id"], "name": "TLP:AMBER"}
+    email = {**_EMAIL, "object_marking_refs": [amber["id"]]}
+    bundle = {**VALID_BUNDLE, "objects": [*VALID_BUNDLE["objects"], amber, email]}
+    assert "tlp-identity-permissive" not in _codes(check_tlp(bundle))
+
+
+def test_many_identity_observables_produce_one_finding_with_the_count() -> None:
+    bundle = _with_observable(_EMAIL, "CLEAR")
+    extra = [
+        {**bundle["objects"][-1], "id": f"email-addr--99999999-9999-4999-8999-99999999990{n}"} for n in range(5)
+    ]
+    result = check_tlp({**bundle, "objects": [*bundle["objects"], *extra]})
+    findings = [item for item in result["findings"] if item["code"] == "tlp-identity-permissive"]
+    assert len(findings) == 1
+    assert "6 " in findings[0]["message"]
+    assert "3 more" in findings[0]["message"]

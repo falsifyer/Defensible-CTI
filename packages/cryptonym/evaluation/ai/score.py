@@ -1,4 +1,4 @@
-"""Evalúa respuestas guardadas, sin ejecutar modelos ni consultar la red."""
+"""Score saved responses without running models or using the network."""
 
 import argparse
 import json

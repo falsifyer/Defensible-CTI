@@ -40,7 +40,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   count as support in the ceiling's contradiction step.
 - **A document too deep for the JSON parser is `CannotCheck`**, not a `RecursionError`.
 - **Every content SDO needs a marking.** The whitelist exempted `infrastructure`, `note`,
-  `attack-pattern` and `relationship`; only SCOs and structural definitions are exempt now.
+  `attack-pattern` and `relationship`.
+- **Every cyber-observable needs a marking too.** They were exempt on the claim that STIX 2.1
+  observables cannot carry one, but the OASIS schema defines `object_marking_refs` for them.
+  An unmarked observable is now a high `stix-no-marking`; only structural definitions
+  (`marking-definition`, `extension-definition`) are exempt.
 - **Schema `$id`/`$schema` resolve** to the raw URL of the shipped file (the old `/schemas/`
   path returned 404).
 

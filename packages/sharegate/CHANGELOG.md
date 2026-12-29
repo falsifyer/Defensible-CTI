@@ -4,12 +4,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Added
+
+- **`tlp-identity-permissive`** (medium, does not block): a `user-account` or `email-addr`
+  observable marked `TLP:CLEAR` or `TLP:GREEN` is surfaced for review. One finding per bundle,
+  with object ids and no values.
+
 ### Fixed
 
 - **A corrupt `.json` bundle is `checked: false` and exit 2**, not a text product with
   `shareable: true`. The text rule still applies to files that are not JSON.
 - **Unmarked content SDOs are refused**: `infrastructure`, `note`, `attack-pattern` and
   `relationship` no longer slip through the old whitelist.
+- **Unmarked cyber-observables are refused**: a `user-account` or `email-addr` with no
+  `object_marking_refs` used to pass with no finding. Bundles from other producers that mark
+  only their SDOs are now blocked until the observables are marked.
 - **Unmarked text is refused too**: `tlp-missing` is now a high finding, not a medium warning;
   silence is not `TLP:CLEAR`.
 

@@ -1,4 +1,4 @@
-"""Compara respuestas guardadas y genera una vista local sin dependencias."""
+"""Compare saved responses and render a local view without dependencies."""
 
 import argparse
 import json

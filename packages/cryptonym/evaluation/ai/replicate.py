@@ -1,4 +1,4 @@
-"""Reproduce el contraste de procedencia con expedientes emparejados."""
+"""Reproduce the provenance contrast with paired dossiers."""
 
 import argparse
 import json

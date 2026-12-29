@@ -32,17 +32,18 @@ def test_the_report_references_everything_shareable():
     assert len(report["object_refs"]) == 5  # 2 observables + 2 indicadores + 1 malware
 
 
-def test_every_sdo_is_marked_and_scos_do_not_need_it():
+def test_every_sdo_and_every_sco_is_marked():
     b = build(PRODUCTO)
     sco = {"domain-name", "ipv4-addr", "ipv6-addr", "url", "file", "email-addr"}
     for o in b["objects"]:
-        if o["type"] == "marking-definition" or o["type"] in sco:
+        if o["type"] == "marking-definition":
             continue
-        assert o["object_marking_refs"], o["id"]
+        assert o["object_marking_refs"] == [TLP["AMBER"]["id"]], o["id"]
+    assert any(o["type"] in sco for o in b["objects"])
     for o in b["objects"]:
         if o["type"] in sco:
-            # In 2.1 an SCO carries no created, modified, created_by_ref or marking.
-            assert set(o) <= {"type", "spec_version", "id", "value", "hashes"}
+            # In 2.1 an SCO carries no created, modified, created_by_ref.
+            assert set(o) <= {"type", "spec_version", "id", "value", "hashes", "object_marking_refs"}
 
 
 def test_clear_uses_the_official_tlp_2_0_marking():
