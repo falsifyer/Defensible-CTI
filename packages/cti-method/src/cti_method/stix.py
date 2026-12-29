@@ -70,7 +70,9 @@ LEGACY: dict[str, str] = {"WHITE": "CLEAR"}
 _TLP_RE = re.compile(r"TLP\s*:\s*(RED|AMBER\+STRICT|AMBER|GREEN|CLEAR|WHITE)", re.IGNORECASE)
 _ID = re.compile(r"^(?P<type>[a-z0-9-]+)--[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 
-#: Cyber-observables are immutable in 2.1: no ``created``, ``modified`` or marking.
+#: Cyber-observables carry no ``created`` or ``modified`` in 2.1, so neither is required of
+#: them. They **do** carry ``object_marking_refs`` (OASIS ``cyber-observable-core.json``),
+#: so they need a marking like any other content.
 SCO = {
     "artifact", "autonomous-system", "directory", "domain-name", "email-addr", "email-message",
     "file", "ipv4-addr", "ipv6-addr", "mac-addr", "mutex", "network-traffic", "process", "software",
@@ -78,9 +80,10 @@ SCO = {
 }
 REQUIRED = ("type", "spec_version", "id", "created", "modified")
 REQUIRED_SIN_MODIFIED = {"marking-definition"}
-#: Structural objects that are not content claims. Everything else outside ``SCO`` must
-#: carry its own marking: a whitelist silently exempted ``infrastructure``, ``note``,
-#: ``attack-pattern`` and ``relationship``, which is where sensitive context lives.
+#: Structural objects that are not content claims. Everything else, cyber-observables
+#: included, must carry its own marking: a whitelist silently exempted ``infrastructure``,
+#: ``note``, ``attack-pattern`` and ``relationship``, and later ``user-account`` and
+#: ``email-addr``, which is where sensitive context lives.
 UNMARKED_OK = {"marking-definition", "extension-definition"}
 
 
@@ -340,7 +343,7 @@ def validate_bundle(bundle: Any, today: str | None = None, max_objects: int = MA
         )
     for ident, obj in by_id.items():
         object_type = obj.get("type")
-        if object_type in SCO or object_type in UNMARKED_OK:
+        if object_type in UNMARKED_OK:
             continue
         refs = obj.get("object_marking_refs") or []
         where = f"{object_type} {ident}"[:80]

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from cti_method.stix import TLP
 
 from sharegate.core import check_stix, check_tlp, pre_share, tlp_policy
@@ -116,6 +117,32 @@ def test_an_unmarked_infrastructure_is_not_shareable() -> None:
     assert "stix-no-marking" in _codes(result)
 
 
+@pytest.mark.parametrize(
+    "observable",
+    [
+        {"type": "user-account", "account_login": "victim-admin", "display_name": "Victim Admin"},
+        {"type": "email-addr", "value": "victim@example.com"},
+        {"type": "ipv4-addr", "value": "198.51.100.7"},
+    ],
+    ids=lambda item: item["type"],
+)
+def test_an_unmarked_observable_is_not_shareable(observable: dict) -> None:
+    """STIX 2.1 defines ``object_marking_refs`` on observables: no marking, no sharing."""
+    ident = f"{observable['type']}--33333333-3333-4333-8333-333333333333"
+    unmarked = {**observable, "spec_version": "2.1", "id": ident}
+
+    result = pre_share({**VALID_BUNDLE, "objects": [*VALID_BUNDLE["objects"], unmarked]})
+    findings = [item for item in result["findings"] if item["code"] == "stix-no-marking"]
+    assert [item["severity"] for item in findings] == ["high"]
+    assert ident in findings[0]["message"]
+    assert result["shareable"] is False
+
+    marked = {**unmarked, "object_marking_refs": [MARKING["id"]]}
+    result = pre_share({**VALID_BUNDLE, "objects": [*VALID_BUNDLE["objects"], marked]})
+    assert "stix-no-marking" not in _codes(result)
+    assert result["shareable"] is True, result["findings"]
+
+
 def test_a_clear_bundle_of_iocs_is_not_blocked() -> None:
     """Regression: an IP inside a cyber-observable is an indicator, not a leak.
 
@@ -131,6 +158,7 @@ def test_a_clear_bundle_of_iocs_is_not_blocked() -> None:
                 "spec_version": "2.1",
                 "id": "ipv4-addr--33333333-3333-4333-8333-333333333333",
                 "value": "198.51.100.7",
+                "object_marking_refs": [MARKING["id"]],
             },
             VALID_BUNDLE["objects"][1],
         ],
