@@ -21,7 +21,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from cti_method.evidence import Consistency, Evidence
-from cti_method.sources import SourceRef, attribute, registry, voice_weights
+from cti_method.sources import SourceRef, attribute, registry, voice_score
 
 
 def _labels(hypotheses: Sequence[str] | None) -> list[str]:
@@ -59,24 +59,32 @@ def inconsistency_counts(
     """
     known = registry(list(sources) if sources is not None else None)
     return {
-        label: len(_contradicting_voices(evidence, label, known)) for label in _labels(hypotheses)
+        label: int(_contradiction(evidence, label, known, weighted=False))
+        for label in _labels(hypotheses)
     }
 
 
-def _contradicting_voices(evidence: list[Evidence], label: str, known: dict[str, SourceRef]) -> list[float]:
-    """The weight of each independent voice that contradicts ``label``.
+def _contradiction(
+    evidence: list[Evidence], label: str, known: dict[str, SourceRef], *, weighted: bool
+) -> float:
+    """How much the independent voices that contradict ``label`` weigh, or how many they are.
 
     Independence is the ceiling's: one publisher is one voice, and so are sources that lead
-    back to one origin. Without a registry, the normalised source string is the voice. A
-    voice contributes at most its strongest inconsistency, so neither restating a claim nor
-    copying it moves the ranking.
+    back to one origin. Loose text is a voice of its own, the same as a publisher of that
+    name. A voice contributes at most its strongest inconsistency, so neither restating a
+    claim nor copying it moves the ranking.
     """
+    sources = dict(known)
     weights: dict[str, float] = {}
     for item in evidence:
-        if item.consistency.get(label) is Consistency.INCONSISTENT:
-            key = attribute(item.source, item.source_id, known).key
-            weights[key] = max(weights.get(key, 0.0), item.weight)
-    return voice_weights(weights, known)
+        if item.consistency.get(label) is not Consistency.INCONSISTENT:
+            continue
+        key = attribute(item.source, item.source_id, known).key
+        if not item.source_id:
+            text, key = key, f"text:{key}"
+            sources[key] = SourceRef(id=key, publisher=text)
+        weights[key] = max(weights.get(key, 0.0), item.weight if weighted else 1.0)
+    return voice_score(weights, sources)
 
 
 def inconsistency_scores(
@@ -104,7 +112,7 @@ def inconsistency_scores(
         or (scope == "context" and not item.diagnostic)
     ]
     known = registry(list(sources) if sources is not None else None)
-    return {label: round(sum(_contradicting_voices(selected, label, known)), 4) for label in labels}
+    return {label: round(_contradiction(selected, label, known, weighted=True), 4) for label in labels}
 
 
 def addressed_hypotheses(

@@ -12,9 +12,12 @@ whether or not the dossier cites that origin.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any
+from functools import cache
+from typing import Any, TypeVar
+
+Node = TypeVar("Node", bound=Hashable)
 
 
 @dataclass(frozen=True)
@@ -49,12 +52,12 @@ def registry(source_items: list[Any] | None) -> dict[str, SourceRef]:
     return found
 
 
-def derivation_chain(start: Iterable[str], parents: Mapping[str, Iterable[str]]) -> set[str]:
+def derivation_chain(start: Iterable[Node], parents: Mapping[Node, Iterable[Node]]) -> set[Node]:
     """Everything reachable from ``start`` through ``parents``, ``start`` included.
 
     Each node is visited once, so sources that point at each other do not loop.
     """
-    found: set[str] = set()
+    found: set[Node] = set()
     pending = list(start)
     while pending:
         node = pending.pop()
@@ -103,7 +106,8 @@ def _lineage(ids: Sequence[str], sources: Mapping[str, SourceRef]) -> tuple[list
     def voice(source_id: str) -> str:
         source = sources.get(source_id)
         publisher = source.publisher.strip().lower() if source else ""
-        return publisher or source_id
+        # An id is opaque: one that happens to equal a publisher name is not that publisher.
+        return f"publisher:{publisher}" if publisher else f"id:{source_id}"
 
     origins = [
         {voice(origin) for origin in derivation_chain(parents.get(source_id, ()), parents)}
@@ -123,24 +127,44 @@ def independent_ids(ids: list[str], sources: dict[str, SourceRef]) -> list[str]:
     return [ids[i] for i in distinct_voices(*_lineage(ids, sources))]
 
 
-def voice_weights(weights: Mapping[str, float], sources: Mapping[str, SourceRef]) -> list[float]:
-    """One weight per independent voice, given the weight of each source.
+def voice_score(weights: Mapping[str, float], sources: Mapping[str, SourceRef]) -> float:
+    """The most weight that sources sharing no voice and no origin can add up to.
 
-    A copy adds no voice, but it can carry its origin's claim with a stronger reliability
-    band: a voice weighs as much as its strongest source. Sources are taken in name order, so
-    the order of the evidence cannot change the result.
+    With every weight at 1 it is the number of independent voices. Being a maximum, it does
+    not depend on the order or the names of the sources, repeating one changes nothing, and
+    a new source can only raise it by what it does not share with the others.
     """
-    ids = sorted(weights)
-    voices, origins = _lineage(ids, sources)
-    kept = distinct_voices(voices, origins)
-    strongest = {i: weights[ids[i]] for i in kept}
-    for i in range(len(ids)):
-        if i not in strongest:
-            lineage = {voices[i]} | origins[i]
-            overlapping = [j for j in kept if not lineage.isdisjoint({voices[j]} | origins[j])]
-            nearest = max(overlapping, key=lambda j: strongest[j])
-            strongest[nearest] = max(strongest[nearest], weights[ids[i]])
-    return list(strongest.values())
+    ids = list(weights)
+    heaviest: dict[frozenset[str], float] = {}
+    for source_id, voice, origin in zip(ids, *_lineage(ids, sources), strict=True):
+        lineage = frozenset({voice} | origin)
+        heaviest[lineage] = max(heaviest.get(lineage, 0.0), weights[source_id])
+
+    overlaps = {one: {two for two in heaviest if not one.isdisjoint(two)} for one in heaviest}
+
+    @cache
+    def best(remaining: frozenset[frozenset[str]]) -> float:
+        # Leave out a source when a neighbour weighs as much and overlaps nothing else.
+        left = set(remaining)
+        for one in remaining:
+            near = overlaps[one] & left
+            if any(
+                heaviest[two] >= heaviest[one] and overlaps[two] & left <= near
+                for two in near - {one}
+            ):
+                left.discard(one)
+        total = 0.0
+        while left:
+            # Sources that no overlap connects do not affect each other: solve them apart.
+            group = derivation_chain([next(iter(left))], {one: overlaps[one] & left for one in left})
+            left -= group
+            busiest = max(group, key=lambda one: len(overlaps[one] & group))
+            rest = frozenset(group - overlaps[busiest])
+            taken = heaviest[busiest] + (best(rest) if rest else 0.0)
+            total += max(taken, best(frozenset(group - {busiest}))) if len(group) > 1 else taken
+        return total
+
+    return best(frozenset(heaviest))
 
 
 @dataclass(frozen=True)

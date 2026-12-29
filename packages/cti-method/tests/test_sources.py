@@ -23,7 +23,7 @@ from cti_method.adjudication import (
     independent_sources,
 )
 from cti_method.evidence import Consistency, Evidence, EvidenceType
-from cti_method.sources import independent_ids, registry
+from cti_method.sources import derivation_chain, independent_ids, registry
 
 
 def _registry(**derived: list[str]):
@@ -183,6 +183,49 @@ def test_an_unregistered_name_and_its_publisher_stay_one_voice() -> None:
     sources = [{"id": "s1", "publisher": "Dragos"}]
     loose = Evidence("E1", "s", "dragos", EvidenceType.CODE, {"x": Consistency.INCONSISTENT})
     assert inconsistency_counts([_against("s1"), loose], ["x"], sources) == {"x": 1}
+
+
+def test_an_id_that_equals_a_publisher_is_not_that_publisher() -> None:
+    known = registry(
+        [{"id": "acme"}, {"id": "other", "publisher": "acme"}, {"id": "copy", "derived_from": ["acme"]}]
+    )
+    assert independent_ids(["acme", "other"], known) == ["acme", "other"]
+    assert independent_ids(["copy", "other"], known) == ["copy", "other"]
+
+
+def test_repeating_a_source_does_not_move_a_roundup() -> None:
+    entries = [
+        {"id": "a", "publisher": "A"},
+        {"id": "b", "publisher": "B"},
+        {"id": "c", "publisher": "C", "derived_from": ["a", "b"]},
+        {"id": "d", "publisher": "D", "derived_from": ["b"]},
+        {"id": "bb", "publisher": "D", "derived_from": ["b"]},
+    ]
+    evidence = [_against("a", "E"), _against("b", "E"), _against("c", "A"), _against("d", "B")]
+    once = inconsistency_scores(evidence, ["x"], entries)
+    assert inconsistency_scores([*evidence, _against("bb", "B")], ["x"], entries) == once
+
+
+@given(
+    st.fixed_dictionaries({node: st.lists(st.sampled_from(NODES), max_size=2) for node in NODES}),
+    st.dictionaries(st.sampled_from(NODES), st.sampled_from("ABCDE"), min_size=1),
+)
+def test_the_score_is_the_heaviest_set_of_sources_that_share_no_origin(
+    derived: dict[str, list[str]], bands: dict[str, str]
+) -> None:
+    known = _registry(**derived)
+    evidence = [_against(source_id, band) for source_id, band in bands.items()]
+    lineage = {node: derivation_chain([node], derived) for node in NODES}
+    disjoint = [
+        subset
+        for size in range(1, len(evidence) + 1)
+        for subset in combinations(evidence, size)
+        if all(lineage[one.source_id].isdisjoint(lineage[two.source_id]) for one, two in combinations(subset, 2))
+    ]
+    sources = list(known.values())
+    heaviest = max(sum(item.weight for item in subset) for subset in disjoint)
+    assert inconsistency_scores(evidence, ["x"], sources)["x"] == round(heaviest, 4)
+    assert inconsistency_counts(evidence, ["x"], sources)["x"] == max(map(len, disjoint))
 
 
 @given(
