@@ -26,6 +26,10 @@ produces a known finding code. See `tests/test_core.py`.
   terminology) → **medium**. It is a heuristic guard, and a heuristic does not get to
   refuse a product. For a STIX bundle it reads only fields a human wrote: an IP inside a
   cyber-observable is an indicator, not a confession.
+- **Account or email observable with a permissive marking** (`user-account` or `email-addr`
+  whose own marking is CLEAR/GREEN) → **medium** (`tlp-identity-permissive`). The gate cannot
+  tell an attacker's address from a victim's, so it asks for a review and does not block. The
+  finding gives object ids, never the values. IPs and domains are left out on purpose.
 - **STIX** → whatever the suite's single validator says (`cti_method.stix.validate_bundle`),
   because the factory and the gate must not disagree: structural breakage, a missing
   marking, an unresolved reference, a duplicate id or a wrong `spec_version` → high; no

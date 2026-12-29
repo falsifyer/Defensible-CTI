@@ -4,6 +4,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Added
+
+- **`tlp-identity-permissive`** (medium, does not block): a `user-account` or `email-addr`
+  observable marked `TLP:CLEAR` or `TLP:GREEN` is surfaced for review. One finding per bundle,
+  with object ids and no values.
+
 ### Fixed
 
 - **A corrupt `.json` bundle is `checked: false` and exit 2**, not a text product with
