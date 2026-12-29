@@ -17,6 +17,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **The contradiction step does not count copies.** The ceiling compared the evidence for
+  and against the favoured hypothesis item by item, so copying a source could force the
+  drop or hide it. `inconsistent_weight` and `consistent_weight` now leave copies out. The
+  different findings of one publisher still add up.
 - **The ranking does not count copies.** `inconsistency_counts` and `inconsistency_scores`
   grouped by publisher and ignored `derived_from`, so a copy added a contradiction and could
   break a tie. They now use the ceiling's independence rule.

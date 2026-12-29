@@ -23,6 +23,7 @@ from cti_method.adjudication import (
     independent_sources,
 )
 from cti_method.evidence import Consistency, Evidence, EvidenceType
+from cti_method.grading import ceiling, profile
 from cti_method.sources import derivation_chain, independent_ids, registry
 
 
@@ -259,6 +260,62 @@ def test_the_ranking_ignores_the_order_of_the_evidence(
     shuffled = random.sample(evidence, len(evidence))
     assert inconsistency_scores(evidence, ["x"], sources) == inconsistency_scores(shuffled, ["x"], sources)
     assert inconsistency_counts(evidence, ["x"], sources) == inconsistency_counts(shuffled, ["x"], sources)
+
+
+# ------------------------------------------------------------------ the contradiction step
+
+
+def _for(source_id: str, reliability: str = "") -> Evidence:
+    """One item from ``source_id`` that supports ``x`` and contradicts ``y``."""
+    return replace(
+        _against(source_id, reliability),
+        id=f"F-{source_id}",
+        consistency={"x": Consistency.CONSISTENT, "y": Consistency.INCONSISTENT},
+    )
+
+
+def test_a_copied_contradiction_does_not_lower_the_ceiling() -> None:
+    sources = list(_registry(a=[], b=[], c=[], c1=["c"], c2=["c1"]).values())
+    evidence = [_for("a"), _for("b"), _against("c"), _against("c1"), _against("c2")]
+    described = profile(evidence, sources, "x")
+    assert (described.inconsistent_weight, described.consistent_weight) == (0.5, 1.0)
+    assert ceiling(evidence, sources, "x") == "high"
+
+
+def test_copied_support_does_not_hide_a_contradiction() -> None:
+    sources = list(_registry(origin=[], a=["origin"], b=["origin"], c=[], d=[]).values())
+    evidence = [_for("a"), _for("b"), _against("c"), _against("d")]
+    described = profile(evidence, sources, "x")
+    assert (described.inconsistent_weight, described.consistent_weight) == (1.0, 0.5)
+    assert ceiling(evidence, sources, "x") == "moderate"
+
+
+def test_the_findings_of_one_publisher_still_add_up() -> None:
+    entries = [{"id": "a", "publisher": "A"}, {"id": "b", "publisher": "B"}, {"id": "b2", "publisher": "B"}]
+    one_report = [_for("a"), _against("b"), replace(_against("b"), id="E-other")]
+    two_reports = [_for("a"), _against("b"), _against("b2")]
+    for evidence in (one_report, two_reports):
+        assert profile(evidence, entries, "x").inconsistent_weight == 1.0
+        assert ceiling(evidence, entries, "x") == "moderate"
+
+
+def test_a_publisher_repeating_itself_does_not_add_up() -> None:
+    entries = [
+        {"id": "a", "publisher": "A"},
+        {"id": "b", "publisher": "B"},
+        {"id": "b2", "publisher": "B", "derived_from": ["b"]},
+        {"id": "b3", "publisher": "B", "derived_from": ["b"]},
+    ]
+    evidence = [_for("a"), _against("b"), _against("b2"), _against("b3")]
+    assert profile(evidence, entries, "x").inconsistent_weight == 0.5
+    assert ceiling(evidence, entries, "x") == "high"
+
+
+def test_two_sources_that_copy_each_other_do_not_add_up() -> None:
+    sources = list(_registry(a=[], b=["c"], c=["b"]).values())
+    evidence = [_for("a"), _against("b"), _against("c")]
+    assert profile(evidence, sources, "x").inconsistent_weight == 0.5
+    assert ceiling(evidence, sources, "x") == "high"
 
 
 # ------------------------------------------------------------------ the schema
