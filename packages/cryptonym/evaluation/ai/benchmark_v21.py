@@ -14,12 +14,12 @@ from datetime import datetime
 from pathlib import Path
 
 from benchmark_v2 import pilot_shortcut, replay
-from score import parse, read
+from score import parse, read, unique
 from timelines_v21 import PUBLIC_SEED, RULE, STRATA, corpus, prompts
 
 # Versioned rule and public development snapshot. Changing these requires a new report.
 RULE_SHA256 = "130034df8388d9bb604ba0829f8d8f5d31c8c630b94a3cbc3a87699ea0648a4f"
-PUBLIC_SHA256 = "a5177238a76cd4b82b3c9472a0feafeb124628f21d1f02a325154bb2f7414df9"
+PUBLIC_SHA256 = "95afc96f1dd9ea2f06d2d1045f4ae90c71895bb9492804684098ba12b798deec"
 # Acceptance: no control except the rule replay may exceed these joint rates.
 CEILING_INDEPENDENCE = 0.25
 CEILING_ALL = 0.50
@@ -38,7 +38,7 @@ def tolerant(raw):
         return None
     text = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", raw.strip())
     try:
-        value = json.loads(text)
+        value = json.loads(text, object_pairs_hook=unique)
     except ValueError:
         return parse(raw)
     if isinstance(value, dict) and isinstance(value.get("decision"), str):
@@ -193,7 +193,9 @@ def score(cases, submissions, *, lenient=False):
 
     report = {"all": summary(rows)}
     for stratum in STRATA:
-        report[stratum] = summary([r for r in rows if r["stratum"] == stratum])
+        selected = [r for r in rows if r["stratum"] == stratum]
+        if selected:  # A filtered corpus holds one stratum only.
+            report[stratum] = summary(selected)
     errors = {r["id"]: {k: r[k] for k in ("invalid", "decision", "missing", "extra")} for r in rows if not r["both"]}
     return {"parser": "tolerant" if lenient else "strict", "summary": report, "errors": errors}
 

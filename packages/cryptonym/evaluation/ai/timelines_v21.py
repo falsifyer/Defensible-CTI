@@ -117,12 +117,11 @@ def target_for(state, stratum, rng, board, pool):
         kind = rng.choice(("dup", "dup", "one", "deny") if twin else ("none", "one", "deny", "dup"))
         if kind == "none":
             return {}
-        if kind == "one":
-            return {support[0]: 1}
-        if kind == "dup":
+        if kind in ("one", "dup"):
             # One dataset reported twice: counting reports instead of datasets confirms it.
-            return {support[0]: 2}
-        chosen = {d: 1 for d in oppose[: rng.choice((1, 2))]}
+            chosen = {support[0]: 2 if kind == "dup" else 1}
+        else:
+            chosen = {d: 1 for d in oppose[: rng.choice((1, 2))]}
     elif state == "C":
         chosen = {d: 1 for d in support[: rng.choice((2, 3))]}
     else:
@@ -150,6 +149,10 @@ def plan_step(board, target, stratum, rng):
                 actions.append(("withdraw_first", ds))
                 have -= 1
         actions += [("observe", ds)] * max(0, need - have)
+    spare = sorted(set(board.sign) - target.keys() - board.active.keys())
+    if spare and rng.random() < 0.5:
+        # A report retracted before the deadline: it must leave no trace in the answer.
+        actions.insert(rng.randrange(len(actions) + 1), ("retracted", rng.choice(spare)))
     if rng.random() < 0.35:
         actions.append(("withdraw_copy", None))
     if rng.random() < 0.4:
@@ -212,6 +215,10 @@ def timeline(seed, number):
                 board.put(start, withdraw=board.active[payload].pop())
                 if not board.active[payload]:
                     del board.active[payload]
+            elif kind == "retracted":
+                ref = board.put(start, event=event, dataset=payload, observation=board.values[board.sign[payload]])
+                start += 1
+                board.put(start, withdraw=ref)
             elif kind == "withdraw_first":
                 board.put(start, withdraw=board.active[payload].pop(0))
             elif kind == "withdraw_copy" and copies:

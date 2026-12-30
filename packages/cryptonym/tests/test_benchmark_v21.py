@@ -127,3 +127,42 @@ def test_scoring_reports_f1_intervals_and_parser_sensitivity(tmp_path, v21):
         path.write_text(raw)
         with pytest.raises(subprocess.CalledProcessError):
             run("--responses", str(path))
+
+
+@pytest.mark.parametrize("seed", ["dcti-v2.1-public-development", "invariant-a", "invariant-b"])
+def test_every_independence_question_has_a_repeated_dataset(v21, seed):
+    from datetime import datetime
+
+    _, t = v21
+    for case in t.corpus(seed).values():
+        if case["stratum"] != "independence":
+            continue
+        q, records = case["input"]["question"], case["input"]["records"]
+        limit = datetime.fromisoformat(q["cutoff"])
+        on_time = {k: r for k, r in records.items() if datetime.fromisoformat(r["published"]) <= limit}
+        cancelled = {r["withdraw"] for r in on_time.values() if "withdraw" in r}
+        counts = defaultdict(int)
+        for k, r in on_time.items():
+            if k not in cancelled and r.get("event") == q["event"] and "dataset" in r:
+                counts[r["dataset"]] += 1
+        assert max(counts.values(), default=0) >= 2
+
+
+@pytest.mark.parametrize("stratum", ["core", "independence"])
+def test_a_single_stratum_can_be_reported_and_scored(stratum, tmp_path):
+    report = run("--stratum", stratum)
+    assert set(report["controls"]["rule_replay"]) == {"all", stratum}
+    assert report["controls"]["rule_replay"]["all"]["both"] == 100
+    path = tmp_path / "responses.json"
+    path.write_text("{}")
+    scored = run("--stratum", stratum, "--responses", str(path))
+    assert set(scored["summary"]) == {"all", stratum}
+    assert scored["summary"]["all"]["invalid"] == 100
+
+
+def test_tolerant_parser_still_rejects_duplicate_keys(v21):
+    b, _ = v21
+    duplicated = '{"decision":"conflict","decision":"abstain","citations":[]}'
+    assert b.tolerant(duplicated) is None
+    assert b.tolerant("```json\n" + duplicated + "\n```") is None
+    assert b.tolerant('```json\n{"decision":"Abstain","citations":[]}\n```') == {"decision": "abstain", "citations": []}

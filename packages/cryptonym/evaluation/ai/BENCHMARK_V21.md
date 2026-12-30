@@ -38,6 +38,7 @@ python3 "$D/benchmark_v21.py" --check --seed-file seed.txt  # private evaluation
 - **More rule coverage.**
   - Withdrawals can target copies, which has no effect.
   - Late withdrawals appear after the last deadline.
+  - Reports retracted before a deadline appear in any step, the first included, on datasets outside the live state.
   - Copies can carry free text that claims independence. The rule now says that only structured fields count.
 - **Scorer.**
   - Citation F1 is reported alongside exact match.
@@ -51,28 +52,29 @@ Joint accuracy means the correct decision **and** the exact citation set. There 
 
 | Control | All /200 | Core | Independence | Decisions, independence /100 |
 |---|---:|---:|---:|---:|
-| Always abstain, cite nothing | 6 | 0.06 | 0.00 | 34 |
-| Pilot text shortcut | 2 | 0.02 | 0.00 | 34 |
-| Ignore withdrawals | 46 | 0.24 | 0.22 | 51 |
-| Count every report, copies included | 5 | 0.04 | 0.01 | 47 |
-| A1 Ignore the event id | 0 | 0.00 | 0.00 | 45 |
-| A2 Wall clock, ignoring offsets | 5 | 0.03 | 0.02 | 40 |
-| A3 Late withdrawals also apply | 15 | 0.14 | 0.01 | 45 |
-| A4 No deduplication by dataset | 60 | 0.50 | 0.10 | 79 |
-| A5 Latest report per dataset | 60 | 0.50 | 0.10 | 100 |
-| A6 V2 copy names (Syndicate, Review, Reanalysis) | 6 | 0.04 | 0.02 | 47 |
-| A7 Ignore the deadline | 23 | 0.13 | 0.10 | 45 |
-| B1 Correct label, no citations | 6 | 0.06 | 0.00 | 100 |
+| Always abstain, cite nothing | 7 | 0.07 | 0.00 | 34 |
+| Pilot text shortcut | 4 | 0.04 | 0.00 | 34 |
+| Ignore withdrawals | 22 | 0.10 | 0.12 | 42 |
+| Count every report, copies included | 0 | 0.00 | 0.00 | 47 |
+| A1 Ignore the event id | 0 | 0.00 | 0.00 | 49 |
+| A2 Wall clock, ignoring offsets | 2 | 0.01 | 0.01 | 28 |
+| A3 Late withdrawals also apply | 9 | 0.09 | 0.00 | 40 |
+| A4 No deduplication by dataset | 46 | 0.46 | 0.00 | 81 |
+| A5 Latest report per dataset | 46 | 0.46 | 0.00 | 100 |
+| A6 V2 copy names (Syndicate, Review, Reanalysis) | 5 | 0.01 | 0.04 | 49 |
+| A7 Ignore the deadline | 16 | 0.08 | 0.08 | 40 |
+| B1 Correct label, no citations | 7 | 0.07 | 0.00 | 100 |
 | B2 Correct label, cite the whole event | 0 | 0.00 | 0.00 | 100 |
 | B3 Count reports without time | 0 | 0.00 | 0.00 | 33 |
-| B4 Last three reports | 2 | 0.01 | 0.01 | 44 |
+| B4 Last three reports | 0 | 0.00 | 0.00 | 54 |
 | F1 Oracle built from the public seed | 200 | 1.00 | 1.00 | 100 |
 | Rule replay (V2 implementation) | 200 | 1.00 | 1.00 | 100 |
 
 Labels are 67 abstentions, 66 corroborations and 67 conflicts. The F1 oracle solves the
 public seed by construction. On eight fresh private seeds it scored 6 to 12 of 200 (the
-empty-abstention level), and every check passed. On those seeds the worst independence
-control was 0.20–0.23 (ignore withdrawals) and the worst overall was 0.275–0.39 (A5).
+empty-abstention level), and every check passed. Over the public seed and 40 random seeds,
+no check failed: the worst independence control reached at most 0.15 (ignore withdrawals)
+and the worst overall at most 0.35 (A5).
 
 ## Limits
 
