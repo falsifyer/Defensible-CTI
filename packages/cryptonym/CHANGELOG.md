@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added
+
+- Offline timeline benchmark with 200 questions, five rule controls, a group split and
+  a scorer for saved answers. The earlier AI pilot remains unchanged.
+- **V2.1 benchmark** (`benchmark_v21.py`, `timelines_v21.py`): seeded instances with a private
+  seed file, random publisher, dataset, event and offset names, a drawn stated outcome, an
+  independence stratum, 13 additional shortcut controls with ceilings enforced by `--check`,
+  citation F1, cluster bootstrap intervals and a tolerant sensitivity parser. V2 is unchanged.
+
 ### Changed
 
 - **The VOLTZITE dossier registers its sources** (1.1.0), with the origin each publication

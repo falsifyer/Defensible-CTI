@@ -84,10 +84,10 @@ class Evidence:
         return RELIABILITY_WEIGHT.get((self.reliability or "").upper(), DEFAULT_WEIGHT)
 
     def is_discriminating(self) -> bool:
-        """True when the item is not consistent with every hypothesis it addresses.
+        """A neutral row carries no evidence. Retain even unanimous contradictions.
 
         Non-diagnostic overlap that is consistent with every hypothesis tells us
         nothing about identity — which is exactly why it must not close a merge.
         """
         values = set(self.consistency.values())
-        return bool(values) and values != {Consistency.CONSISTENT}
+        return Consistency.INCONSISTENT in values or len(values) > 1

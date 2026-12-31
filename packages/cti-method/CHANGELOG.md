@@ -17,6 +17,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Count explicit publisher-backed references for high confidence. Free text cannot
+  register itself by matching an id. Use the same maximum independent voice count as ACH.
+- Ignore neutral-only rows and repeated records when grading. Distinct record ids from
+  one primary publisher can still contribute separate findings to the direction test.
+- Align the assessment input schema with the existing single-hypothesis claim mode.
+  The default ACH mode still requires alternatives and a consistency matrix.
 - **The contradiction step does not count copies.** The ceiling compared the evidence for
   and against the favoured hypothesis item by item, so copying a source could force the
   drop or hide it. `inconsistent_weight` and `consistent_weight` now leave copies out. The

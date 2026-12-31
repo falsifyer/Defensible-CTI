@@ -151,7 +151,16 @@ def voice_score(
     for (_, lineage), weight in spoken.items():
         heaviest[lineage] = max(heaviest.get(lineage, 0.0), weight)
 
-    overlaps = {one: {two for two in heaviest if not one.isdisjoint(two)} for one in heaviest}
+    # Build edges only for lineages that actually meet. Separate isolated voices
+    # before the component search, especially for large flat source registries.
+    by_origin: dict[str, set[frozenset[str]]] = {}
+    for lineage in heaviest:
+        for ancestor in lineage:
+            by_origin.setdefault(ancestor, set()).add(lineage)
+    overlaps = {
+        lineage: {other for origin in lineage for other in by_origin[origin]}
+        for lineage in heaviest
+    }
 
     @cache
     def best(remaining: frozenset[frozenset[str]]) -> float:
@@ -164,7 +173,9 @@ def voice_score(
                 for two in near - {one}
             ):
                 left.discard(one)
-        total = 0.0
+        isolated = {one for one in left if len(overlaps[one] & left) == 1}
+        total = sum((heaviest[one] for one in isolated), 0.0)
+        left -= isolated
         while left:
             # Sources that no overlap connects do not affect each other: solve them apart.
             group = derivation_chain([next(iter(left))], {one: overlaps[one] & left for one in left})

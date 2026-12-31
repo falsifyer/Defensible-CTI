@@ -10,6 +10,14 @@ python3 packages/cryptonym/evaluation/ai/brief.py
 
 The command scores saved replies offline alongside a control that always abstains and cites nothing. It needs no API key or package installation.
 
+### Can a shortcut pass the pilot?
+
+Yes. A rule written after inspecting the data matches **16/16 decisions and citation sets**
+using a fixed time and repeated wording. In [the V2 benchmark](packages/cryptonym/evaluation/ai/BENCHMARK_V2.md)
+it matches **14/200**. Try changing the deadline while keeping the evidence board fixed.
+Run `make benchmark-v2` to check the controls offline. V2 has 40 synthetic timelines and
+no new model results. The pilot below is preserved for comparison.
+
 ### Try it first · One minute
 
 Record K says a fictional service was offline at 09:00 UTC. Record J says it was online. J is withdrawn at 08:00 UTC−04:00. Your deadline is 12:00 UTC inclusive. Two independent datasets are required for confirmation.
@@ -112,8 +120,8 @@ requirement → judgement → ledger → hunt plan → STIX product → gate →
 `make demo` runs that chain on fictional data (NIGHTJAR and SALTWIND do not exist). It prints
 eight steps, not seven, because `assessment` runs twice: once to grade the claim and once to
 verify the ledger.
-**Every step after the first reads the file the previous step wrote** and verifies the
-identifier it cites against it: a mismatch is a high finding, not a typo. The identifiers
+The assessment checks both the requirement register and the independent Cryptonym verdict.
+Downstream tools verify the identifiers they cite. A mismatch is a high finding. The identifiers
 travel into the STIX `report` as `external_references`, so a consumer can walk back from the
 bundle to the assessment and to the requirement.
 

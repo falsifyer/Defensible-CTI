@@ -64,6 +64,32 @@ def inconsistency_counts(
     }
 
 
+def resolve_voices(
+    evidence: list[Evidence], known: dict[str, SourceRef]
+) -> tuple[list[str], dict[str, SourceRef]]:
+    """Bind each item to an explicit id or a temporary id for its publisher text."""
+    # Loose names need internal ids that cannot shadow a real id, even an uncited origin.
+    reserved = set(known) | {item.source_id for item in evidence}
+    reserved.update(parent for source in known.values() for parent in source.derived_from)
+    loose_ids: dict[str, str] = {}
+    sources = dict(known)
+    ids: list[str] = []
+    for item in evidence:
+        key = attribute(item.source, item.source_id, known).key
+        if not item.source_id:
+            text = key
+            if text not in loose_ids:
+                candidate = f"text:{text}"
+                while candidate in reserved:
+                    candidate += ":"
+                reserved.add(candidate)
+                loose_ids[text] = candidate
+                sources[candidate] = SourceRef(id=candidate, publisher=text)
+            key = loose_ids[text]
+        ids.append(key)
+    return ids, sources
+
+
 def voices_weight(
     evidence: list[Evidence],
     label: str,
@@ -81,27 +107,16 @@ def voices_weight(
     restating a claim nor copying it moves the ranking. With ``combine=sum`` the findings of
     one publisher add up and only copies are left out.
     """
-    # Loose names need internal ids that cannot shadow a real id, even an uncited origin.
-    reserved = set(known) | {item.source_id for item in evidence}
-    reserved.update(parent for source in known.values() for parent in source.derived_from)
-    loose_ids: dict[str, str] = {}
-    sources = dict(known)
+    selected = [item for item in evidence if item.consistency.get(label) is verdict]
+    ids, sources = resolve_voices(selected, known)
     weights: dict[str, float] = {}
-    for item in evidence:
-        if item.consistency.get(label) is not verdict:
-            continue
-        key = attribute(item.source, item.source_id, known).key
-        if not item.source_id:
-            text = key
-            if text not in loose_ids:
-                candidate = f"text:{text}"
-                while candidate in reserved:
-                    candidate += ":"
-                reserved.add(candidate)
-                loose_ids[text] = candidate
-                sources[candidate] = SourceRef(id=candidate, publisher=text)
-            key = loose_ids[text]
-        weights[key] = combine((weights.get(key, 0.0), item.weight if weighted else 1.0))
+    records: dict[tuple[str, str], float] = {}
+    for item, key in zip(selected, ids, strict=True):
+        # Replaying one record must not multiply its weight under combine=sum.
+        record = (key, item.id)
+        records[record] = max(records.get(record, 0.0), item.weight if weighted else 1.0)
+    for (key, _), weight in records.items():
+        weights[key] = combine((weights.get(key, 0.0), weight))
     return voice_score(weights, sources, combine)
 
 
@@ -304,4 +319,6 @@ def consistent_with_everything(evidence: list[Evidence]) -> list[str]:
     These feel like evidence of sameness and are not. Shared tradecraft lives here, and
     the suite surfaces it so it is not mistaken for support.
     """
-    return [item.id for item in evidence if not item.is_discriminating()]
+    return [
+        item.id for item in evidence if set(item.consistency.values()) == {Consistency.CONSISTENT}
+    ]
