@@ -1,5 +1,8 @@
 # Evidence under changing deadlines
 
+> Superseded for evaluation by [V2.1](BENCHMARK_V21.md): V2's public key and publisher names
+> can be exploited. V2 stays frozen for reproducibility.
+
 Would you change your answer if an observation were withdrawn one minute before the deadline?
 This offline test asks for a decision and the exact records that justify it. It measures
 agreement with synthetic rules. There are **no model runs in V2**.
