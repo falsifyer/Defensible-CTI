@@ -1,0 +1,23 @@
+name: Rust V6 calibration study
+on:
+  pull_request:
+    paths:
+      - 'packages/rust-v6/**'
+      - '.github/workflows/rust-v6.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reproduce held-out scores
+        working-directory: packages/rust-v6
+        run: |
+          curl -fsSL --retry 2 --max-time 45 https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip -o sms.zip
+          python3 prepare.py sms.zip
+          sh test.sh
